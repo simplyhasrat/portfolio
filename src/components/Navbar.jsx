@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ArrowUpRight, Sparkles } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Sparkles, Github, Linkedin } from 'lucide-react';
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
@@ -99,13 +99,36 @@ export default function Navbar() {
           </nav>
 
           {/* Availability Status Badge & Desktop Connect Button */}
-          <div className="hidden lg:flex items-center gap-4">
+          <div className="hidden lg:flex items-center gap-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage-light/50 border border-sage-light text-xs font-sans text-charcoal-soft font-medium">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sage-deep opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-sage-deep"></span>
               </span>
               <span>Available for opportunities</span>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <a
+                href="https://github.com/simplyhasrat"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-1.5 rounded-full hover:bg-sage-light text-charcoal-muted hover:text-charcoal-soft transition-colors"
+                title="GitHub: simplyhasrat"
+                aria-label="GitHub Profile"
+              >
+                <Github className="w-4 h-4" />
+              </a>
+              <a
+                href="https://www.linkedin.com/in/hasratmarwaha/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-1.5 rounded-full hover:bg-sage-light text-charcoal-muted hover:text-charcoal-soft transition-colors"
+                title="LinkedIn: hasratmarwaha"
+                aria-label="LinkedIn Profile"
+              >
+                <Linkedin className="w-4 h-4" />
+              </a>
             </div>
 
             <a
@@ -171,6 +194,26 @@ export default function Navbar() {
                   <span className="w-2 h-2 rounded-full bg-sage-deep animate-ping" />
                   <span>Available for opportunities</span>
                 </div>
+                <div className="flex items-center gap-2">
+                  <a
+                    href="https://github.com/simplyhasrat"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-2xl bg-cream-100 border border-sage-light/80 text-charcoal-soft font-medium text-xs tracking-wider"
+                  >
+                    <Github className="w-4 h-4 text-sage-deep" />
+                    <span>GitHub</span>
+                  </a>
+                  <a
+                    href="https://www.linkedin.com/in/hasratmarwaha/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-2xl bg-cream-100 border border-sage-light/80 text-charcoal-soft font-medium text-xs tracking-wider"
+                  >
+                    <Linkedin className="w-4 h-4 text-sage-deep" />
+                    <span>LinkedIn</span>
+                  </a>
+                </div>
                 <a
                   href="#contact"
                   onClick={(e) => handleNavClick(e, '#contact')}
@@ -187,3 +230,4 @@ export default function Navbar() {
     </>
   );
 }
+

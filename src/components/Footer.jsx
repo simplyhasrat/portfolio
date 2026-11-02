@@ -67,13 +67,35 @@ export default function Footer() {
             <p>Designed &amp; Built by Hasrat Marwaha.</p>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-5">
             <a
               href="mailto:marwahahasrat4279@gmail.com"
               className="hover:text-charcoal-soft transition-colors flex items-center gap-1.5"
             >
               <Mail className="w-3.5 h-3.5 text-sage-deep" />
               <span>marwahahasrat4279@gmail.com</span>
+            </a>
+            <span className="text-sage-light">&bull;</span>
+            <a
+              href="https://github.com/simplyhasrat"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-charcoal-soft transition-colors flex items-center gap-1"
+              title="GitHub: simplyhasrat"
+            >
+              <Github className="w-3.5 h-3.5 text-sage-deep" />
+              <span>GitHub</span>
+            </a>
+            <span className="text-sage-light">&bull;</span>
+            <a
+              href="https://www.linkedin.com/in/hasratmarwaha/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-charcoal-soft transition-colors flex items-center gap-1"
+              title="LinkedIn: hasratmarwaha"
+            >
+              <Linkedin className="w-3.5 h-3.5 text-sage-deep" />
+              <span>LinkedIn</span>
             </a>
           </div>
 
@@ -87,3 +109,4 @@ export default function Footer() {
     </footer>
   );
 }
+

@@ -46,25 +46,19 @@ export default function Contact() {
     window.location.href = `mailto:${emailAddress}?subject=${encodedSubject}&body=${encodedBody}`;
   };
 
-  // Configurable social placeholders
+  // Social profiles
   const SOCIAL_LINKS = [
     {
       name: 'GitHub',
       icon: Github,
-      href: 'https://github.com', // Configurable
-      label: 'github.com/hasratmarwaha',
+      href: 'https://github.com/simplyhasrat',
+      label: 'github.com/simplyhasrat',
     },
     {
       name: 'LinkedIn',
       icon: Linkedin,
-      href: 'https://linkedin.com', // Configurable
+      href: 'https://www.linkedin.com/in/hasratmarwaha/',
       label: 'linkedin.com/in/hasratmarwaha',
-    },
-    {
-      name: 'Twitter / X',
-      icon: Twitter,
-      href: 'https://twitter.com', // Configurable
-      label: '@hasratmarwaha',
     },
   ];
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, Terminal, BookOpen, Heart, Compass, CheckCircle2 } from 'lucide-react';
+import { Sparkles, Terminal, BookOpen, Compass, CheckCircle2, Github, Linkedin, ArrowUpRight } from 'lucide-react';
 
 const HIGHLIGHT_CARDS = [
   {
@@ -76,7 +76,7 @@ export default function About() {
 
         {/* Grid: Profile Presentation & Narrative */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-16">
-          {/* Left: Botanical Profile Frame Placeholder */}
+          {/* Left: Real Botanical Profile Frame */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -89,37 +89,62 @@ export default function About() {
               <div className="absolute -inset-2.5 rounded-[2rem] border border-sage-deep/30 bg-gradient-to-br from-cream via-sage-light/30 to-dustypink/25 -rotate-2 group-hover:rotate-0 transition-transform duration-500 -z-10" />
 
               {/* Profile Card Container */}
-              <div className="relative rounded-[1.8rem] overflow-hidden glass-card p-6 border border-sage-light/80 shadow-card-elevated">
-                {/* Profile Visual (Tasteful botanical editorial avatar that can be replaced with user's photo) */}
-                <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-gradient-to-b from-cream-100 via-sage-light/40 to-dustypink/30 flex flex-col items-center justify-center p-6 text-center border border-sage-light/60">
-                  {/* Decorative organic background curves */}
-                  <svg className="absolute inset-0 w-full h-full opacity-30 text-sage-deep" viewBox="0 0 200 250" fill="none">
-                    <circle cx="100" cy="100" r="80" stroke="currentColor" strokeWidth="1" strokeDasharray="4 4" />
-                    <path d="M20 220 C60 160, 140 160, 180 220" stroke="currentColor" strokeWidth="1.5" />
-                  </svg>
+              <div className="relative rounded-[1.8rem] overflow-hidden glass-card p-5 border border-sage-light/80 shadow-card-elevated">
+                {/* Real Photograph with Elegant Scrim */}
+                <div className="relative aspect-[4/5] rounded-2xl overflow-hidden shadow-sm border border-sage-light/70 group bg-cream-200">
+                  <img
+                    src="/images/hasrat.png"
+                    alt="Hasrat Marwaha — Creative Developer"
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out"
+                    loading="eager"
+                  />
 
-                  {/* Botanical Monogram Icon / Photo Placeholder */}
-                  <div className="w-24 h-24 rounded-full bg-cream-100 border-2 border-sage-light flex items-center justify-center shadow-soft-botanical mb-4 group-hover:scale-105 transition-transform duration-300">
-                    <span className="font-serif text-3xl font-normal text-charcoal-soft">HM</span>
-                  </div>
+                  {/* Soft botanical gradient scrim overlay for contrast */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-charcoal-soft/85 via-charcoal-soft/20 to-transparent pointer-events-none" />
 
-                  <h3 className="font-serif text-xl text-charcoal-soft font-medium">Hasrat Marwaha</h3>
-                  <p className="text-xs uppercase tracking-widest text-sage-deep mt-1 font-sans">Creative Developer</p>
-
-                  <div className="mt-4 px-3 py-1.5 rounded-full bg-cream/90 border border-sage-light/80 text-[11px] text-charcoal-muted flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-sage-deep" />
-                    <span>Python &bull; Modern Web</span>
-                  </div>
-
-                  <div className="absolute bottom-2.5 text-[10px] text-charcoal-faint italic font-serif">
-                    Photo placeholder &bull; Replace anytime
+                  {/* Bottom info banner overlaid on photo */}
+                  <div className="absolute bottom-4 left-4 right-4 z-10 flex flex-col items-start text-left">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cream/90 backdrop-blur-md text-[11px] font-sans font-medium text-charcoal-soft mb-1.5 border border-white/60 shadow-xs">
+                      <span className="w-1.5 h-1.5 rounded-full bg-sage-deep" />
+                      <span>Python &bull; Modern Web</span>
+                    </div>
+                    <h3 className="font-serif text-2xl text-cream font-medium tracking-tight leading-tight drop-shadow-sm">
+                      Hasrat Marwaha
+                    </h3>
+                    <p className="text-xs uppercase tracking-widest text-dustypink font-medium mt-0.5">
+                      Creative Developer
+                    </p>
                   </div>
                 </div>
 
-                {/* Bottom Card Footer */}
-                <div className="mt-4 flex items-center justify-between text-xs text-charcoal-muted px-1">
-                  <span>Based in India</span>
-                  <span className="font-editorial italic text-rose-muted text-sm">Building with care</span>
+                {/* Bottom Card Footer: Social Quick Links & Note */}
+                <div className="mt-4 pt-3 border-t border-sage-light/60 flex items-center justify-between text-xs text-charcoal-muted px-1">
+                  <div className="flex items-center gap-2">
+                    <a
+                      href="https://github.com/simplyhasrat"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1 rounded-xl bg-cream-100 hover:bg-sage-light text-charcoal-soft transition-colors flex items-center gap-1.5 border border-sage-light/60"
+                      title="GitHub: @simplyhasrat"
+                    >
+                      <Github className="w-3.5 h-3.5 text-sage-deep" />
+                      <span className="text-[11px] font-medium">GitHub</span>
+                    </a>
+                    <a
+                      href="https://www.linkedin.com/in/hasratmarwaha/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1 rounded-xl bg-cream-100 hover:bg-sage-light text-charcoal-soft transition-colors flex items-center gap-1.5 border border-sage-light/60"
+                      title="LinkedIn: Hasrat Marwaha"
+                    >
+                      <Linkedin className="w-3.5 h-3.5 text-sage-deep" />
+                      <span className="text-[11px] font-medium">LinkedIn</span>
+                    </a>
+                  </div>
+
+                  <span className="font-editorial italic text-rose-muted text-sm hidden sm:inline">
+                    Building with care
+                  </span>
                 </div>
               </div>
             </div>
