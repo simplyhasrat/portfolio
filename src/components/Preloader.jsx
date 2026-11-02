@@ -9,7 +9,7 @@ export default function Preloader({ onComplete }) {
 
   useEffect(() => {
     let start = null;
-    const duration = 1400; // 1.4s silky smooth cinematic progress
+    const duration = 3800; // 3.8s slow cinematic progress
     let reqId;
 
     const step = (timestamp) => {
@@ -24,7 +24,7 @@ export default function Preloader({ onComplete }) {
       if (t < 1) {
         reqId = requestAnimationFrame(step);
       } else {
-        setTimeout(() => handleDismiss(), 300);
+        setTimeout(() => handleDismiss(), 700);
       }
     };
 

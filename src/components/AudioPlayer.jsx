@@ -60,7 +60,7 @@ export default function AudioPlayer() {
   };
 
   // Play a dreamy ambient chord with gentle attack & decay
-  const playAmbientChord = (frequencies, duration = 5.5) => {
+  const playAmbientChord = (frequencies, duration = 9.0) => {
     if (!audioCtxRef.current || !isPlayingRef.current) return;
     const ctx = audioCtxRef.current;
 
@@ -69,21 +69,22 @@ export default function AudioPlayer() {
       const noteGain = ctx.createGain();
       const filter = ctx.createBiquadFilter();
 
-      // Warm lo-fi tape filter
+      // Extra-warm, silky lowpass filter — like music heard through velvet
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(550 + idx * 80, ctx.currentTime);
-      filter.Q.setValueAtTime(1.5, ctx.currentTime);
+      filter.frequency.setValueAtTime(420 + idx * 55, ctx.currentTime);
+      filter.Q.setValueAtTime(0.8, ctx.currentTime);
 
-      osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+      // Pure triangle waves — the warmest, most harp-like oscillator tone
+      osc.type = 'triangle';
       osc.frequency.setValueAtTime(freq, ctx.currentTime);
 
-      // Subtle detune for lush tape chorusing
-      osc.detune.setValueAtTime((Math.random() - 0.5) * 12, ctx.currentTime);
+      // Very subtle micro-detune for lush, organic tape chorusing
+      osc.detune.setValueAtTime((Math.random() - 0.5) * 8, ctx.currentTime);
 
-      // Envelope: gentle fade-in, long dreamy sustain, soft release
+      // Envelope: very slow bloom, long dreamy sustain, ultra-soft release
       const now = ctx.currentTime;
       noteGain.gain.setValueAtTime(0.0001, now);
-      noteGain.gain.linearRampToValueAtTime(0.12 / frequencies.length, now + 1.2);
+      noteGain.gain.linearRampToValueAtTime(0.10 / frequencies.length, now + 2.4); // slow bloom
       noteGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
       osc.connect(filter);
@@ -91,16 +92,16 @@ export default function AudioPlayer() {
       noteGain.connect(masterGainRef.current);
 
       osc.start(now);
-      osc.stop(now + duration + 0.1);
+      osc.stop(now + duration + 0.2);
     });
   };
 
-  // Ambient chord progression: F#maj7 -> Bmaj7 -> D#m7 -> C#sus
+  // New dreamy progression: Cmaj9 → Am9 → Fmaj7 → G6sus — warm, hopeful, lo-fi
   const chordProgression = [
-    [185.00, 233.08, 277.18, 349.23, 440.00], // F#maj9
-    [246.94, 311.13, 369.99, 440.00, 493.88], // Bmaj7
-    [155.56, 233.08, 277.18, 369.99, 466.16], // D#m9
-    [138.59, 207.65, 277.18, 329.63, 415.30], // C#sus
+    [130.81, 196.00, 246.94, 293.66, 392.00], // Cmaj9  (C E G B D)
+    [110.00, 164.81, 220.00, 261.63, 329.63], // Am9    (A C E G B)
+    [87.31,  130.81, 174.61, 220.00, 293.66], // Fmaj7  (F A C E G)
+    [98.00,  146.83, 196.00, 246.94, 293.66], // G6sus2 (G D G B D)
   ];
 
   const startMusicLoop = () => {
@@ -108,9 +109,10 @@ export default function AudioPlayer() {
     const scheduleNext = () => {
       if (!isPlayingRef.current) return;
       const chord = chordProgression[chordIdx % chordProgression.length];
-      playAmbientChord(chord, 6.0);
+      playAmbientChord(chord, 9.0);
       chordIdx++;
-      synthTimerRef.current = setTimeout(scheduleNext, 4800);
+      // Slower cycle — 7.5 seconds between chords for a more spacious, meditative feel
+      synthTimerRef.current = setTimeout(scheduleNext, 7500);
     };
 
     scheduleNext();
@@ -229,7 +231,7 @@ export default function AudioPlayer() {
               {isPlaying && <Sparkles className="w-2.5 h-2.5 text-rose-muted animate-pulse" />}
             </span>
             <span className="text-[9px] uppercase tracking-wider text-charcoal-muted font-mono">
-              {isPlaying ? 'Dreamy Lo-fi • Playing' : 'Ambient Music • Off'}
+              {isPlaying ? 'Lo-fi Dream • Playing' : 'Ambient Music • Off'}
             </span>
           </div>
         </div>

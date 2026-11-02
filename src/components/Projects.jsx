@@ -117,7 +117,7 @@ export default function Projects() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="mt-3 text-sm sm:text-base text-charcoal-muted leading-relaxed font-sans"
           >
-            A glimpse into things I've worked on. Click Project 01 to bring it forward as a Mac window.
+            A glimpse into things I've worked on.
           </motion.p>
         </div>
 
@@ -223,28 +223,18 @@ export default function Projects() {
                   </div>
                 </div>
 
-                {/* View Project Action (Direct External Link & Trigger) */}
+                {/* View Project Action (Direct External Link) */}
                 <div className="flex items-center gap-3">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setIsMacWindowOpen(true);
-                    }}
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-dustypink hover:bg-dustypink-hover text-charcoal-soft font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 shadow-soft-botanical hover:shadow-pink-glow hover:-translate-y-0.5"
-                  >
-                    <Laptop className="w-4 h-4" />
-                    <span>View in Mac Window</span>
-                  </button>
-
                   <a
                     href={projects[0].projectUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    className="p-3.5 rounded-full bg-cream-100/90 hover:bg-sage-light text-charcoal-soft border border-sage-light transition-colors"
+                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-cream-100 hover:bg-sage-light text-charcoal-soft font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 border border-sage-light shadow-soft-botanical hover:-translate-y-0.5"
                     title="Open live website in new tab"
                   >
                     <ArrowUpRight className="w-4 h-4 text-sage-deep" />
+                    <span>View Project</span>
                   </a>
                 </div>
               </div>
