@@ -17,7 +17,7 @@ export default function Projects() {
       screenshot: '/projects/the-product-guys.jpg',
       tags: ['HTML5', 'CSS3', 'Modern Web', 'Responsive Design'],
       // Configurable project URL:
-      projectUrl: 'https://theproductguys.co', // Configurable URL
+      projectUrl: 'https://productguys.arthakram.in/',
       role: 'Frontend Development & Interface Polish',
       highlights: [
         'Curated editorial layout presenting daily micro-lessons',
@@ -102,7 +102,7 @@ export default function Projects() {
                 <span className="w-3 h-3 rounded-full bg-sage-light border border-sage-deep/30 hover:opacity-80 transition-opacity" />
                 <span className="w-3 h-3 rounded-full bg-cream-300 border border-charcoal-faint/30 hover:opacity-80 transition-opacity" />
                 <span className="ml-3 hidden sm:inline-block font-mono text-[11px] text-charcoal-faint">
-                  https://theproductguys.co
+                  https://productguys.arthakram.in/
                 </span>
               </div>
 
