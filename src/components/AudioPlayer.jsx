@@ -4,14 +4,16 @@ import { Volume2, VolumeX, Play, Pause, Music, Sparkles } from 'lucide-react';
 export default function AudioPlayer() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-  const [volume, setVolume] = useState(0.3); // default 30% subtle volume
+  const [volume, setVolume] = useState(0.35);
   const [isExpanded, setIsExpanded] = useState(false);
   const [bars, setBars] = useState([20, 45, 70, 35, 55]);
+  const hasAutostartedRef = useRef(false);
 
   const audioCtxRef = useRef(null);
   const masterGainRef = useRef(null);
   const isPlayingRef = useRef(false);
   const synthTimerRef = useRef(null);
+  const arpTimerRef = useRef(null);
   const analyserRef = useRef(null);
   const animFrameRef = useRef(null);
 
@@ -19,18 +21,31 @@ export default function AudioPlayer() {
   useEffect(() => {
     try {
       const savedVol = sessionStorage.getItem('hasrat_audio_volume');
-      if (savedVol !== null) {
-        setVolume(parseFloat(savedVol));
-      }
-    } catch (e) {
-      // Ignore sessionStorage restrictions if any
-    }
+      if (savedVol !== null) setVolume(parseFloat(savedVol));
+    } catch (e) {}
+  }, []);
+
+  // Auto-start on first user interaction (preloader click unlocks AudioContext)
+  useEffect(() => {
+    const tryAutostart = async () => {
+      if (hasAutostartedRef.current) return;
+      hasAutostartedRef.current = true;
+      // Small delay so the page is settled after preloader exits
+      await new Promise(r => setTimeout(r, 800));
+      await startPlayback();
+    };
+    window.addEventListener('click', tryAutostart, { once: true });
+    window.addEventListener('keydown', tryAutostart, { once: true });
+    return () => {
+      window.removeEventListener('click', tryAutostart);
+      window.removeEventListener('keydown', tryAutostart);
+    };
   }, []);
 
   // Update master gain when volume or mute changes
   useEffect(() => {
     if (masterGainRef.current && audioCtxRef.current) {
-      const targetGain = isMuted ? 0 : volume * 0.18; // soft ambient ceiling
+      const targetGain = isMuted ? 0 : volume * 0.22;
       masterGainRef.current.gain.setTargetAtTime(targetGain, audioCtxRef.current.currentTime, 0.08);
     }
     try {
@@ -38,10 +53,9 @@ export default function AudioPlayer() {
     } catch (e) {}
   }, [volume, isMuted]);
 
-  // Dreamy Lo-Fi Generative Web Audio Synthesizer
+  // ── Audio Engine ──────────────────────────────────────────────────────────
   const initAudioEngine = () => {
     if (audioCtxRef.current) return;
-
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     const ctx = new AudioContext();
     audioCtxRef.current = ctx;
@@ -50,7 +64,6 @@ export default function AudioPlayer() {
     masterGain.gain.setValueAtTime(0, ctx.currentTime);
     masterGainRef.current = masterGain;
 
-    // Analyser node for real-time visualizer
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 64;
     analyserRef.current = analyser;
@@ -59,114 +72,158 @@ export default function AudioPlayer() {
     analyser.connect(ctx.destination);
   };
 
-  // Play a dreamy ambient chord with gentle attack & decay
-  const playAmbientChord = (frequencies, duration = 9.0) => {
+  // Play a bright chord pad — sine + square mix for sparkle
+  const playChordPad = (freqs, duration = 3.8) => {
     if (!audioCtxRef.current || !isPlayingRef.current) return;
     const ctx = audioCtxRef.current;
+    const now = ctx.currentTime;
 
-    frequencies.forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
+    freqs.forEach((freq, idx) => {
+      // Sparkly sine note
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator(); // octave up for shimmer
       const noteGain = ctx.createGain();
       const filter = ctx.createBiquadFilter();
 
-      // Extra-warm, silky lowpass filter — like music heard through velvet
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(420 + idx * 55, ctx.currentTime);
-      filter.Q.setValueAtTime(0.8, ctx.currentTime);
+      filter.frequency.setValueAtTime(1800 + idx * 200, now);
+      filter.Q.setValueAtTime(0.6, now);
 
-      // Pure triangle waves — the warmest, most harp-like oscillator tone
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, now);
+      osc1.detune.setValueAtTime((Math.random() - 0.5) * 6, now);
 
-      // Very subtle micro-detune for lush, organic tape chorusing
-      osc.detune.setValueAtTime((Math.random() - 0.5) * 8, ctx.currentTime);
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 2, now); // octave shimmer
+      osc2.detune.setValueAtTime((Math.random() - 0.5) * 10, now);
 
-      // Envelope: very slow bloom, long dreamy sustain, ultra-soft release
-      const now = ctx.currentTime;
+      // Bright, snappy attack — cheerful!
       noteGain.gain.setValueAtTime(0.0001, now);
-      noteGain.gain.linearRampToValueAtTime(0.10 / frequencies.length, now + 2.4); // slow bloom
+      noteGain.gain.linearRampToValueAtTime(0.13 / freqs.length, now + 0.18);
+      noteGain.gain.setValueAtTime(0.10 / freqs.length, now + 0.6);
       noteGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-      osc.connect(filter);
+      osc1.connect(filter);
+      osc2.connect(filter);
       filter.connect(noteGain);
       noteGain.connect(masterGainRef.current);
 
-      osc.start(now);
-      osc.stop(now + duration + 0.2);
+      osc1.start(now); osc1.stop(now + duration + 0.1);
+      osc2.start(now); osc2.stop(now + duration + 0.1);
     });
   };
 
-  // New dreamy progression: Cmaj9 → Am9 → Fmaj7 → G6sus — warm, hopeful, lo-fi
+  // Play a single bright pluck note (for arpeggio feel)
+  const playPluck = (freq, delaySeconds = 0) => {
+    if (!audioCtxRef.current || !isPlayingRef.current) return;
+    const ctx = audioCtxRef.current;
+    const now = ctx.currentTime + delaySeconds;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(freq * 2, now);
+    filter.Q.setValueAtTime(2.0, now);
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.detune.setValueAtTime((Math.random() - 0.5) * 5, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.06, now + 0.04); // punchy attack
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(masterGainRef.current);
+
+    osc.start(now);
+    osc.stop(now + 1.0);
+  };
+
+  // ── Cheerful progression: C → G → Am → F (I–V–vi–IV, the "happy" progression)
+  // Notes pitched upward for brightness and energy
   const chordProgression = [
-    [130.81, 196.00, 246.94, 293.66, 392.00], // Cmaj9  (C E G B D)
-    [110.00, 164.81, 220.00, 261.63, 329.63], // Am9    (A C E G B)
-    [87.31,  130.81, 174.61, 220.00, 293.66], // Fmaj7  (F A C E G)
-    [98.00,  146.83, 196.00, 246.94, 293.66], // G6sus2 (G D G B D)
+    { pad: [261.63, 329.63, 392.00, 523.25], arp: [261.63, 329.63, 392.00, 523.25, 659.25] }, // C  (C E G C5 E5)
+    { pad: [196.00, 246.94, 293.66, 392.00], arp: [392.00, 493.88, 587.33, 392.00, 293.66] }, // G  (G B D G4)
+    { pad: [220.00, 261.63, 329.63, 440.00], arp: [220.00, 261.63, 329.63, 440.00, 523.25] }, // Am (A C E A4)
+    { pad: [174.61, 220.00, 261.63, 349.23], arp: [349.23, 440.00, 523.25, 349.23, 261.63] }, // F  (F A C F4)
   ];
+
+  // Schedule one full chord: pad + cheerful ascending arpeggio
+  const scheduleChord = (chordData) => {
+    if (!isPlayingRef.current) return;
+    playChordPad(chordData.pad, 3.6);
+    // Staggered arpeggio notes for a bouncy, engaging feel
+    chordData.arp.forEach((freq, i) => {
+      playPluck(freq, i * 0.14);
+    });
+  };
 
   const startMusicLoop = () => {
     let chordIdx = 0;
     const scheduleNext = () => {
       if (!isPlayingRef.current) return;
-      const chord = chordProgression[chordIdx % chordProgression.length];
-      playAmbientChord(chord, 9.0);
+      scheduleChord(chordProgression[chordIdx % chordProgression.length]);
       chordIdx++;
-      // Slower cycle — 7.5 seconds between chords for a more spacious, meditative feel
-      synthTimerRef.current = setTimeout(scheduleNext, 7500);
+      // 2.8 seconds per chord — upbeat and engaging, not slow or sleepy
+      synthTimerRef.current = setTimeout(scheduleNext, 2800);
     };
-
     scheduleNext();
   };
 
-  // Visualizer loop reading frequency data
+  // ── Visualizer ────────────────────────────────────────────────────────────
   const updateVisualizer = () => {
     if (analyserRef.current && isPlayingRef.current) {
       const dataArray = new Uint8Array(analyserRef.current.frequencyBinCount);
       analyserRef.current.getByteFrequencyData(dataArray);
-
-      const newBars = [
-        Math.max(15, (dataArray[1] || 20) * 0.4),
-        Math.max(25, (dataArray[3] || 40) * 0.45),
-        Math.max(35, (dataArray[5] || 60) * 0.5),
-        Math.max(20, (dataArray[7] || 35) * 0.45),
-        Math.max(15, (dataArray[9] || 25) * 0.4),
-      ];
-      setBars(newBars);
+      setBars([
+        Math.max(15, (dataArray[1] || 20) * 0.45),
+        Math.max(25, (dataArray[3] || 45) * 0.5),
+        Math.max(40, (dataArray[5] || 65) * 0.55),
+        Math.max(25, (dataArray[7] || 40) * 0.5),
+        Math.max(15, (dataArray[9] || 25) * 0.45),
+      ]);
     } else {
       setBars([15, 20, 25, 20, 15]);
     }
     animFrameRef.current = requestAnimationFrame(updateVisualizer);
   };
 
-  const handleTogglePlay = async () => {
+  // ── Shared start logic (used by autostart AND toggle button) ───────────────
+  const startPlayback = async () => {
     initAudioEngine();
-
     if (audioCtxRef.current.state === 'suspended') {
       await audioCtxRef.current.resume();
     }
+    if (isPlayingRef.current) return; // already playing
+    isPlayingRef.current = true;
+    setIsPlaying(true);
+    const targetGain = isMuted ? 0 : volume * 0.22;
+    masterGainRef.current.gain.setTargetAtTime(targetGain, audioCtxRef.current.currentTime, 0.5);
+    startMusicLoop();
+    animFrameRef.current = requestAnimationFrame(updateVisualizer);
+  };
 
+  const stopPlayback = () => {
+    isPlayingRef.current = false;
+    setIsPlaying(false);
+    if (masterGainRef.current && audioCtxRef.current) {
+      masterGainRef.current.gain.setTargetAtTime(0, audioCtxRef.current.currentTime, 0.3);
+    }
+    clearTimeout(synthTimerRef.current);
+    clearTimeout(arpTimerRef.current);
+    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+    setBars([12, 12, 12, 12, 12]);
+  };
+
+  const handleTogglePlay = async () => {
     if (!isPlaying) {
-      isPlayingRef.current = true;
-      setIsPlaying(true);
-
-      // Smooth fade-in
-      const targetGain = isMuted ? 0 : volume * 0.18;
-      masterGainRef.current.gain.setTargetAtTime(targetGain, audioCtxRef.current.currentTime, 0.4);
-
-      startMusicLoop();
-      animFrameRef.current = requestAnimationFrame(updateVisualizer);
+      await startPlayback();
     } else {
-      isPlayingRef.current = false;
-      setIsPlaying(false);
-
-      // Smooth fade-out
-      if (masterGainRef.current && audioCtxRef.current) {
-        masterGainRef.current.gain.setTargetAtTime(0, audioCtxRef.current.currentTime, 0.3);
-      }
-
-      clearTimeout(synthTimerRef.current);
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-      setBars([12, 12, 12, 12, 12]);
+      stopPlayback();
     }
   };
 
@@ -174,6 +231,7 @@ export default function AudioPlayer() {
     return () => {
       isPlayingRef.current = false;
       clearTimeout(synthTimerRef.current);
+      clearTimeout(arpTimerRef.current);
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       if (audioCtxRef.current) {
         try { audioCtxRef.current.close(); } catch (e) {}
@@ -191,7 +249,7 @@ export default function AudioPlayer() {
         {/* Play/Pause Main Button */}
         <button
           onClick={handleTogglePlay}
-          aria-label={isPlaying ? 'Pause background music' : 'Play dreamy ambient background music'}
+          aria-label={isPlaying ? 'Pause music' : 'Play cheerful background music'}
           className="relative w-9 h-9 rounded-full bg-dustypink hover:bg-dustypink-hover text-charcoal-soft flex items-center justify-center transition-transform hover:scale-105 active:scale-95 shadow-soft-botanical"
           title={isPlaying ? 'Pause ambient music' : 'Play ambient music'}
         >
@@ -227,11 +285,11 @@ export default function AudioPlayer() {
 
           <div className="hidden sm:flex flex-col text-left">
             <span className="text-[11px] font-semibold text-charcoal-soft tracking-tight flex items-center gap-1">
-              <span>Ambient Soundscape</span>
+              <span>Cheerful Vibes ✦</span>
               {isPlaying && <Sparkles className="w-2.5 h-2.5 text-rose-muted animate-pulse" />}
             </span>
             <span className="text-[9px] uppercase tracking-wider text-charcoal-muted font-mono">
-              {isPlaying ? 'Lo-fi Dream • Playing' : 'Ambient Music • Off'}
+              {isPlaying ? 'Upbeat Mix • Playing' : 'Music • Click to Play'}
             </span>
           </div>
         </div>
