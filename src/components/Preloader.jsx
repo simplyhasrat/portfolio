@@ -1,33 +1,44 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
 
 export default function Preloader({ onComplete }) {
   const [progress, setProgress] = useState(0);
   const [isOpen, setIsOpen] = useState(true);
+  const hasDismissedRef = useRef(false);
 
   useEffect(() => {
-    // Smooth progress counter from 0 to 100
-    const interval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setTimeout(() => handleDismiss(), 400);
-          return 100;
-        }
-        const step = Math.floor(Math.random() * 8) + 4;
-        return Math.min(100, prev + step);
-      });
-    }, 45);
+    let start = null;
+    const duration = 1400; // 1.4s silky smooth cinematic progress
+    let reqId;
 
-    return () => clearInterval(interval);
+    const step = (timestamp) => {
+      if (!start) start = timestamp;
+      const elapsed = timestamp - start;
+      const t = Math.min(1, elapsed / duration);
+      
+      // Smooth cubic-out easing curve
+      const eased = Math.floor((1 - Math.pow(1 - t, 2.8)) * 100);
+      setProgress(eased);
+
+      if (t < 1) {
+        reqId = requestAnimationFrame(step);
+      } else {
+        setTimeout(() => handleDismiss(), 300);
+      }
+    };
+
+    reqId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(reqId);
   }, []);
 
   const handleDismiss = () => {
+    if (hasDismissedRef.current) return;
+    hasDismissedRef.current = true;
     setIsOpen(false);
     setTimeout(() => {
       if (onComplete) onComplete();
-    }, 900);
+    }, 950);
   };
 
   return (
@@ -36,8 +47,11 @@ export default function Preloader({ onComplete }) {
         <motion.div
           initial={{ y: 0 }}
           exit={{ 
-            y: '-100%', 
-            transition: { duration: 0.9, ease: [0.76, 0, 0.24, 1] } 
+            y: '-100%',
+            transition: { 
+              duration: 1.05, 
+              ease: [0.77, 0, 0.175, 1], // Smooth editorial curtain easing
+            } 
           }}
           className="fixed inset-0 z-[150] bg-[#96A590] text-[#242A24] flex flex-col justify-between overflow-hidden select-none cursor-pointer"
           onClick={handleDismiss}
@@ -54,6 +68,7 @@ export default function Preloader({ onComplete }) {
           <motion.header
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15, transition: { duration: 0.3 } }}
             transition={{ duration: 0.6, delay: 0.1 }}
             className="relative z-20 w-full px-6 sm:px-10 pt-6 sm:pt-8 flex items-center justify-between pointer-events-auto"
           >
@@ -90,13 +105,16 @@ export default function Preloader({ onComplete }) {
           </motion.header>
 
           {/* Center Composition: Textured Sage Circle + Majestic Editorial Typography */}
-          <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-4">
+          <motion.div 
+            exit={{ opacity: 0, y: -25, scale: 0.97, transition: { duration: 0.45, ease: 'easeIn' } }}
+            className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-4"
+          >
             <div className="relative flex items-center justify-center">
               {/* Botanical Moss/Sage Textured Disc (exact centerpiece from screenshot) */}
               <motion.div
-                initial={{ scale: 0.8, opacity: 0 }}
+                initial={{ scale: 0.85, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
                 className="w-72 h-72 sm:w-96 sm:h-96 md:w-[440px] md:h-[440px] rounded-full shadow-2xl relative overflow-hidden"
                 style={{
                   background: 'radial-gradient(circle at 35% 35%, #7F937B 0%, #5C7058 60%, #435440 100%)',
@@ -117,9 +135,9 @@ export default function Preloader({ onComplete }) {
 
               {/* Massive Editorial Typography: Hasrat \n Marwaha */}
               <motion.div
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 25 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
                 className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"
               >
                 <h1 className="font-serif text-6xl sm:text-7xl md:text-8xl lg:text-[7rem] font-normal tracking-tight text-[#212620] leading-[0.92]">
@@ -135,7 +153,7 @@ export default function Preloader({ onComplete }) {
             <motion.div
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.4 }}
+              transition={{ duration: 0.7, delay: 0.3 }}
               className="mt-6 flex items-center gap-2 px-3.5 py-1 rounded-full bg-cream/70 backdrop-blur-md border border-white/40 text-[11px] sm:text-xs font-mono uppercase tracking-widest text-[#242A24]"
             >
               <span>Cybersecurity</span>
@@ -144,20 +162,18 @@ export default function Preloader({ onComplete }) {
               <span>&bull;</span>
               <span>Creative Code</span>
             </motion.div>
-          </div>
+          </motion.div>
 
           {/* Bottom Crescent Vessel (from screenshot) & Progress Indicator */}
-          <div className="relative z-20 w-full flex flex-col items-center">
+          <motion.div 
+            exit={{ opacity: 0, y: 20, transition: { duration: 0.35 } }}
+            className="relative z-20 w-full flex flex-col items-center"
+          >
             {/* Enter / Progress Bar */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="mb-4 flex items-center gap-3 px-4 py-1.5 rounded-full bg-cream/90 backdrop-blur-md border border-white/40 shadow-xs"
-            >
+            <div className="mb-4 flex items-center gap-3 px-4 py-1.5 rounded-full bg-cream/90 backdrop-blur-md border border-white/40 shadow-xs">
               <div className="w-16 h-1 rounded-full bg-sage-light overflow-hidden">
                 <div 
-                  className="h-full bg-dustypink transition-all duration-100 ease-out"
+                  className="h-full bg-dustypink transition-all duration-75 ease-out"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -167,13 +183,13 @@ export default function Preloader({ onComplete }) {
               <span className="text-[11px] text-charcoal-muted tracking-wider uppercase font-medium">
                 Tap anywhere to enter
               </span>
-            </motion.div>
+            </div>
 
             {/* Bottom Cream Crescent Vessel Container */}
             <div className="w-full max-w-4xl h-14 sm:h-20 bg-cream rounded-t-[100px] sm:rounded-t-[180px] border-t border-white/60 shadow-lg flex items-center justify-center">
               <div className="w-12 h-1 rounded-full bg-sage-light/80" />
             </div>
-          </div>
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
