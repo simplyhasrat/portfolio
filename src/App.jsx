@@ -12,6 +12,7 @@ import Footer from './components/Footer';
 import CustomCursor from './components/CustomCursor';
 import ScrollProgress from './components/ScrollProgress';
 import Preloader from './components/Preloader';
+import AudioPlayer from './components/AudioPlayer';
 
 export default function App() {
   const [isLoaded, setIsLoaded] = useState(false);
@@ -79,6 +80,9 @@ export default function App() {
 
       {/* Section 10: Footer */}
       <Footer />
+
+      {/* Floating Dreamy Ambient Audio Player */}
+      <AudioPlayer />
     </div>
   );
 }

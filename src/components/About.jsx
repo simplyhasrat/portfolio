@@ -5,8 +5,8 @@ import { Sparkles, Terminal, BookOpen, Compass, CheckCircle2, Github, Linkedin, 
 const HIGHLIGHT_CARDS = [
   {
     number: '01',
-    title: 'Creativity',
-    description: 'Turning ideas into engaging experiences.',
+    title: 'Product & Creativity',
+    description: 'Translating user needs and ideas into engaging experiences.',
     icon: Sparkles,
     accentBg: 'bg-dustypink/25',
     accentText: 'text-rose-muted',
@@ -14,8 +14,8 @@ const HIGHLIGHT_CARDS = [
   },
   {
     number: '02',
-    title: 'Development',
-    description: 'Building websites with clean and structured code.',
+    title: 'Development & Security',
+    description: 'Building robust systems with clean code, networking logic, and Kali Linux security awareness.',
     icon: Terminal,
     accentBg: 'bg-sage-light/50',
     accentText: 'text-sage-deep',
@@ -23,8 +23,8 @@ const HIGHLIGHT_CARDS = [
   },
   {
     number: '03',
-    title: 'Learning',
-    description: 'Always exploring new tools and technologies.',
+    title: 'Continuous Growth',
+    description: 'Always exploring new tools, product methodologies, and interactive technologies.',
     icon: BookOpen,
     accentBg: 'bg-cream-300/40',
     accentText: 'text-charcoal-soft',
@@ -106,13 +106,13 @@ export default function About() {
                   <div className="absolute bottom-4 left-4 right-4 z-10 flex flex-col items-start text-left">
                     <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cream/90 backdrop-blur-md text-[11px] font-sans font-medium text-charcoal-soft mb-1.5 border border-white/60 shadow-xs">
                       <span className="w-1.5 h-1.5 rounded-full bg-sage-deep" />
-                      <span>Python &bull; Modern Web</span>
+                      <span>Product &bull; Cyber &amp; Kali &bull; Web</span>
                     </div>
                     <h3 className="font-serif text-2xl text-cream font-medium tracking-tight leading-tight drop-shadow-sm">
                       Hasrat Marwaha
                     </h3>
                     <p className="text-xs uppercase tracking-widest text-dustypink font-medium mt-0.5">
-                      Creative Developer
+                      Product &bull; Security &bull; Code
                     </p>
                   </div>
                 </div>
@@ -164,17 +164,17 @@ export default function About() {
               </span>
 
               <p className="text-base sm:text-lg text-charcoal-soft font-normal leading-relaxed mb-6 font-sans">
-                "I'm Hasrat Marwaha, someone who enjoys exploring technology and creating things for the web. I work with Python, HTML, and CSS, and I enjoy learning new technologies while building creative digital experiences. I believe good design and good functionality should work together."
+                "I'm Hasrat Marwaha, someone who enjoys exploring technology, creative problem-solving, and building for the modern web. I combine programming in Python, HTML, and CSS with strong foundations in computer networking, cybersecurity fundamentals using Kali Linux, and user-centric product management. I believe thoughtful design, robust security, and reliable functionality should always work hand in hand."
               </p>
 
               <div className="pt-6 border-t border-sage-light/60 flex flex-wrap items-center gap-6 text-sm text-charcoal-muted">
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-sage-deep" />
-                  <span className="font-medium text-charcoal-soft">Clean Code Structure</span>
+                  <span className="font-medium text-charcoal-soft">Clean Code &amp; Security</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-dustypink" />
-                  <span className="font-medium text-charcoal-soft">Aesthetic Sensitivity</span>
+                  <span className="font-medium text-charcoal-soft">Product Strategy &amp; UX</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-rose-muted" />

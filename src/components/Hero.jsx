@@ -45,7 +45,7 @@ export default function Hero() {
 
           {/* Description */}
           <p className="text-base sm:text-lg md:text-xl text-charcoal-muted leading-relaxed max-w-2xl mb-8 font-sans">
-            I'm Hasrat Marwaha, a developer passionate about technology, creative problem-solving, and building modern websites. I love transforming ideas into interactive digital experiences.
+            I'm Hasrat Marwaha, a developer and problem-solver with a multidisciplinary focus across modern web development, product management, and cybersecurity (Kali Linux &amp; networking). I love transforming ideas into secure, interactive digital experiences.
           </p>
 
           {/* Call to Action Buttons */}

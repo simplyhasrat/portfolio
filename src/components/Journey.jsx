@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Compass, Sparkles, Code2, Globe, Cpu, Laptop, Terminal } from 'lucide-react';
+import { Compass, Sparkles, Code2, Globe, Cpu, Laptop, Terminal, ShieldCheck, Network, Target } from 'lucide-react';
 
 const MILESTONES = [
   {
@@ -23,6 +23,15 @@ const MILESTONES = [
   },
   {
     step: '03',
+    title: 'Networking & Cybersecurity (Kali Linux)',
+    subtitle: 'Systems, Protocols & Security Auditing',
+    description:
+      'Explored computer networking architectures, TCP/IP, OSI layers, routing, and penetration testing tools on Kali Linux, developing a security-first perspective.',
+    icon: ShieldCheck,
+    tags: ['Kali Linux', 'Computer Networking', 'Security Fundamentals'],
+  },
+  {
+    step: '04',
     title: 'Learning HTML & CSS',
     subtitle: 'Translating Logic to Visual Interfaces',
     description:
@@ -31,18 +40,18 @@ const MILESTONES = [
     tags: ['HTML5', 'CSS3', 'Responsive Design'],
   },
   {
-    step: '04',
-    title: 'Working on The Product Guys',
-    subtitle: 'Real-world Project Implementation',
+    step: '05',
+    title: 'Product Management on The Product Guys',
+    subtitle: 'Strategy, Teardowns & User Journey',
     description:
-      'Contributed to the website for The Product Guys, refining frontend components, ensuring clean presentation for product teardowns, and improving the overall user journey.',
-    icon: Laptop,
-    tags: ['The Product Guys', 'UI Polish', 'Frontend Collaboration'],
+      'Contributed to The Product Guys platform, connecting product management thinking with frontend implementation—focusing on daily teardowns, user experience, and clarity.',
+    icon: Target,
+    tags: ['Product Management', 'The Product Guys', 'UI & UX Polish'],
   },
   {
-    step: '05',
+    step: '06',
     title: 'Exploring interactive web development',
-    subtitle: 'Modern Aesthetics & Motion',
+    subtitle: 'Modern Aesthetics & 3D Motion',
     description:
       'Expanding horizons into 3D web experiences, smooth animations, creative frontend design, and building interfaces that merge technical precision with thoughtful aesthetics.',
     icon: Sparkles,

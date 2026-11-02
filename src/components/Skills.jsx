@@ -1,47 +1,58 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
-  Code2, 
-  FileCode2, 
-  Palette, 
-  Layout, 
-  Sparkles, 
   Terminal, 
-  Cpu, 
+  ShieldCheck, 
+  Network, 
+  Target, 
+  Layout, 
+  FileCode2, 
+  Sparkles, 
   Braces 
 } from 'lucide-react';
 
 const SKILLS_DATA = [
   {
-    id: 'python',
-    name: 'Python',
-    subtitle: 'Core Programming & Logic',
-    description: 'Programming, logic building, and problem-solving.',
-    tags: ['Data Structures', 'Algorithmic Logic', 'Automation & Scripting', 'Backend Basics'],
-    icon: Terminal,
-    gradient: 'from-sage-light/40 to-cream',
-    iconBg: 'bg-sage-light/80 text-sage-dark',
-    accent: '#82977E',
-  },
-  {
-    id: 'html5',
-    name: 'HTML5',
-    subtitle: 'Semantic Structure',
-    description: 'Building structured and semantic web pages.',
-    tags: ['Semantic Markup', 'Accessibility (a11y)', 'SEO Standards', 'Clean DOM Hierarchy'],
-    icon: FileCode2,
-    gradient: 'from-dustypink/30 to-cream',
-    iconBg: 'bg-dustypink/70 text-rose-deep',
+    id: 'product-management',
+    name: 'Product Management',
+    subtitle: 'Strategy & User Experience',
+    description: 'Product thinking, user teardowns, feature prioritization, and market-driven roadmapping.',
+    tags: ['Product Strategy', 'User Teardowns', 'Feature Prioritization', 'Agile Execution', 'UX Research'],
+    icon: Target,
+    gradient: 'from-dustypink/35 via-cream to-cream',
+    iconBg: 'bg-dustypink/80 text-charcoal-soft',
     accent: '#E9BFC8',
   },
   {
-    id: 'css3',
-    name: 'CSS3',
-    subtitle: 'Aesthetic Styling & Layouts',
-    description: 'Styling, layouts, responsive design, and animations.',
-    tags: ['Responsive Layouts', 'Flexbox & CSS Grid', 'Custom Keyframes', 'Modern Transitions'],
-    icon: Palette,
-    gradient: 'from-rose-muted/20 to-cream',
+    id: 'cybersecurity',
+    name: 'Cybersecurity & Kali Linux',
+    subtitle: 'Security & System Auditing',
+    description: 'Vulnerability assessment, ethical security fundamentals, and penetration testing tools on Kali Linux.',
+    tags: ['Kali Linux', 'Vulnerability Assessment', 'Security Hardening', 'Linux CLI', 'Ethical Testing'],
+    icon: ShieldCheck,
+    gradient: 'from-sage-deep/25 via-sage-light/30 to-cream',
+    iconBg: 'bg-sage-deep text-white',
+    accent: '#82977E',
+  },
+  {
+    id: 'networking',
+    name: 'Computer Networking',
+    subtitle: 'Protocols & Architecture',
+    description: 'Understanding TCP/IP, OSI model, packet routing, DNS, subnets, and secure communication flows.',
+    tags: ['TCP/IP & OSI Model', 'DNS & Routing', 'Packet Analysis', 'Network Protocols', 'Firewall Basics'],
+    icon: Network,
+    gradient: 'from-sage-light/50 via-cream to-cream',
+    iconBg: 'bg-sage-light text-sage-dark',
+    accent: '#82977E',
+  },
+  {
+    id: 'python',
+    name: 'Python',
+    subtitle: 'Core Programming & Logic',
+    description: 'Programming, logic building, scripting, and algorithmic problem-solving.',
+    tags: ['Data Structures', 'Algorithmic Logic', 'Automation & Scripting', 'Backend Basics'],
+    icon: Terminal,
+    gradient: 'from-rose-muted/25 via-cream to-cream',
     iconBg: 'bg-rose-muted/30 text-charcoal-soft',
     accent: '#B98791',
   },
@@ -49,12 +60,23 @@ const SKILLS_DATA = [
     id: 'webdev',
     name: 'Web Development',
     subtitle: 'Interactive Experiences',
-    description: 'Creating interactive and user-friendly digital experiences.',
+    description: 'Creating interactive, accessible, and user-friendly digital experiences with modern web tools.',
     tags: ['Interactive UI', 'Component Architecture', 'Performance Polish', 'User Experience'],
     icon: Layout,
-    gradient: 'from-sage-deep/20 via-sage-light/30 to-cream',
-    iconBg: 'bg-sage-deep text-white',
-    accent: '#586A55',
+    gradient: 'from-sage-light/40 via-cream to-cream',
+    iconBg: 'bg-sage-medium text-charcoal-soft',
+    accent: '#82977E',
+  },
+  {
+    id: 'html-css',
+    name: 'HTML5 & CSS3',
+    subtitle: 'Semantic Structure & Styling',
+    description: 'Building structured semantic pages, responsive layouts with Flexbox/Grid, and modern animations.',
+    tags: ['Semantic Markup', 'Flexbox & CSS Grid', 'Custom Keyframes', 'Accessibility (a11y)'],
+    icon: FileCode2,
+    gradient: 'from-cream-300/40 via-cream to-cream',
+    iconBg: 'bg-cream-300 text-charcoal-soft',
+    accent: '#DCE6D5',
   },
 ];
 
@@ -70,8 +92,8 @@ function SkillTiltCard({ skill, index }) {
     const centerY = card.height / 2;
     
     // Tilt calculations
-    const rotateX = ((y - centerY) / centerY) * -10;
-    const rotateY = ((x - centerX) / centerX) * 10;
+    const rotateX = ((y - centerY) / centerY) * -9;
+    const rotateY = ((x - centerX) / centerX) * 9;
 
     setRotate({ x: rotateX, y: rotateY });
   };
@@ -88,7 +110,7 @@ function SkillTiltCard({ skill, index }) {
       initial={{ opacity: 0, y: 25 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.6, delay: 0.1 * index }}
+      transition={{ duration: 0.6, delay: 0.08 * index }}
       className="perspective-1000"
     >
       <div
@@ -101,7 +123,7 @@ function SkillTiltCard({ skill, index }) {
           transform: `perspective(1000px) rotateX(${rotate.x}deg) rotateY(${rotate.y}deg) scale3d(${isHovered ? 1.02 : 1}, ${isHovered ? 1.02 : 1}, 1)`,
           transition: 'transform 0.18s ease-out, box-shadow 0.25s ease',
         }}
-        className={`relative h-full p-8 rounded-3xl glass-card border border-sage-light/80 shadow-soft-botanical hover:shadow-card-elevated flex flex-col justify-between overflow-hidden bg-gradient-to-br ${skill.gradient}`}
+        className={`relative h-full p-7 rounded-3xl glass-card border border-sage-light/80 shadow-soft-botanical hover:shadow-card-elevated flex flex-col justify-between overflow-hidden bg-gradient-to-br ${skill.gradient}`}
       >
         {/* Subtle decorative glowing corner */}
         <div 
@@ -114,12 +136,12 @@ function SkillTiltCard({ skill, index }) {
 
         <div>
           {/* Card Top: Icon & Category */}
-          <div className="flex items-center justify-between mb-6">
-            <div className={`w-14 h-14 rounded-2xl ${skill.iconBg} flex items-center justify-center shadow-xs transition-transform duration-300 ${isHovered ? 'scale-110 rotate-3' : ''}`}>
-              <Icon className="w-7 h-7" />
+          <div className="flex items-center justify-between mb-5">
+            <div className={`w-13 h-13 p-3 rounded-2xl ${skill.iconBg} flex items-center justify-center shadow-xs transition-transform duration-300 ${isHovered ? 'scale-110 rotate-3' : ''}`}>
+              <Icon className="w-6 h-6" />
             </div>
 
-            <span className="font-mono text-xs uppercase tracking-widest text-charcoal-muted/80 px-2.5 py-1 rounded-full bg-cream/70 border border-sage-light/60">
+            <span className="font-mono text-xs uppercase tracking-widest text-charcoal-muted/80 px-2.5 py-1 rounded-full bg-cream/80 border border-sage-light/60">
               0{index + 1}
             </span>
           </div>
@@ -128,23 +150,23 @@ function SkillTiltCard({ skill, index }) {
           <h3 className="font-serif text-2xl text-charcoal-soft font-medium tracking-tight">
             {skill.name}
           </h3>
-          <p className="text-xs uppercase tracking-wider text-sage-deep font-semibold mt-1 mb-4">
+          <p className="text-xs uppercase tracking-wider text-sage-deep font-semibold mt-1 mb-3">
             {skill.subtitle}
           </p>
 
           {/* Description */}
-          <p className="text-sm sm:text-base text-charcoal-muted leading-relaxed font-sans mb-6">
+          <p className="text-sm text-charcoal-muted leading-relaxed font-sans mb-5">
             {skill.description}
           </p>
         </div>
 
         {/* Focus Tags */}
         <div>
-          <div className="pt-4 border-t border-sage-light/50 flex flex-wrap gap-2">
+          <div className="pt-4 border-t border-sage-light/50 flex flex-wrap gap-1.5">
             {skill.tags.map((tag) => (
               <span
                 key={tag}
-                className="px-3 py-1 rounded-full text-xs font-medium bg-cream/80 text-charcoal-soft border border-sage-light/60 shadow-xs"
+                className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-cream/90 text-charcoal-soft border border-sage-light/60 shadow-xs"
               >
                 {tag}
               </span>
@@ -174,7 +196,7 @@ export default function Skills() {
             className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cream-100 border border-sage-light text-xs font-medium uppercase tracking-widest text-sage-dark mb-4 shadow-xs"
           >
             <Braces className="w-3.5 h-3.5 text-sage-deep" />
-            <span>Core Toolkit</span>
+            <span>Comprehensive Toolkit</span>
           </motion.div>
 
           <motion.h2
@@ -194,12 +216,12 @@ export default function Skills() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="mt-3 text-sm sm:text-base text-charcoal-muted leading-relaxed font-sans"
           >
-            Focused technologies that power my projects, combining functional logic with structured, responsive design.
+            A multidisciplinary skill set spanning product management, cybersecurity (Kali Linux), networking architecture, and creative code.
           </motion.p>
         </div>
 
-        {/* 3D Tilt Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        {/* 3D Tilt Cards Grid (2 cols on tablet, 3 cols on desktop) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {SKILLS_DATA.map((skill, index) => (
             <SkillTiltCard key={skill.id} skill={skill} index={index} />
           ))}
@@ -211,13 +233,12 @@ export default function Skills() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.3 }}
-          className="mt-14 text-center max-w-xl mx-auto p-4 rounded-2xl bg-sage-light/25 border border-sage-light text-xs sm:text-sm text-charcoal-muted flex items-center justify-center gap-2.5"
+          className="mt-14 text-center max-w-2xl mx-auto p-4 rounded-2xl bg-sage-light/25 border border-sage-light text-xs sm:text-sm text-charcoal-muted flex items-center justify-center gap-2.5"
         >
           <Sparkles className="w-4 h-4 text-rose-muted flex-shrink-0" />
-          <span>Focused on strong foundational mastery, clean code standards, and practical problem-solving.</span>
+          <span>Bridging technical depth in networking &amp; security with product vision and frontend aesthetics.</span>
         </motion.div>
       </div>
     </section>
   );
 }
-
