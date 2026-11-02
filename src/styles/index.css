@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-cream: #F7F1E5;
+  --color-sage-light: #DCE6D5;
+  --color-dusty-pink: #E9BFC8;
+  --color-deep-sage: #82977E;
+  --color-muted-rose: #B98791;
+  --color-soft-charcoal: #353B35;
+}
+
+html {
+  background-color: var(--color-cream);
+  color: var(--color-soft-charcoal);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  scroll-behavior: smooth;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F7F1E5;
+}
+::-webkit-scrollbar-thumb {
+  background: #DCE6D5;
+  border-radius: 9999px;
+  border: 2px solid #F7F1E5;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #82977E;
+}
+
+/* Selection */
+::selection {
+  background-color: #E9BFC8;
+  color: #353B35;
+}
+
+/* Glassmorphism Classes */
+.glass-panel {
+  background: rgba(247, 241, 229, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(220, 230, 213, 0.6);
+}
+
+.glass-card {
+  background: rgba(253, 252, 249, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(220, 230, 213, 0.75);
+  box-shadow: 0 10px 30px -10px rgba(130, 151, 126, 0.12);
+}
+
+.glass-card:hover {
+  border-color: rgba(130, 151, 126, 0.5);
+  box-shadow: 0 20px 40px -15px rgba(130, 151, 126, 0.2);
+}
+
+/* Tactile Grain Texture Overlay (gentle & organic) */
+.paper-texture {
+  background-image: radial-gradient(rgba(130, 151, 126, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Floating animation utilities */
+@keyframes softFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1deg);
+  }
+}
+
+.animate-soft-float {
+  animation: softFloat 5s ease-in-out infinite;
+}
+
+/* Typography polish */
+.editorial-italic {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 400;
+}
