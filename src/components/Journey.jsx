@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Compass, Sparkles, Code2, Globe, Cpu, Laptop, Terminal, ShieldCheck, Network, Target } from 'lucide-react';
+import { Loader2, Compass, Sparkles, Code2, Globe, Cpu, Laptop, Terminal, ShieldCheck, Network, Target } from 'lucide-react';
 
 const MILESTONES = [
   {
@@ -68,108 +68,59 @@ export default function Journey() {
       <div className="max-w-4xl mx-auto relative z-10">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-20">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cream-100 border border-sage-light text-xs font-medium uppercase tracking-widest text-sage-dark mb-4 shadow-xs"
-          >
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cream-100 border border-sage-light text-xs font-medium uppercase tracking-widest text-sage-dark mb-4 shadow-xs">
             <Compass className="w-3.5 h-3.5 text-sage-deep" />
             <span>Path &amp; Milestones</span>
-          </motion.div>
-
-          <motion.h2
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-3xl sm:text-4xl md:text-5xl font-serif text-charcoal-soft font-normal tracking-tight"
-          >
+          </div>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif text-charcoal-soft font-normal tracking-tight">
             My journey <span className="font-editorial italic text-rose-muted">so far.</span>
-          </motion.h2>
-
-          <motion.p
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="mt-3 text-sm sm:text-base text-charcoal-muted leading-relaxed font-sans"
-          >
+          </h2>
+          <p className="mt-3 text-sm sm:text-base text-charcoal-muted leading-relaxed font-sans">
             A timeline of continuous exploration, growth, and hands-on practice.
-          </motion.p>
+          </p>
+          {/* Loading animation */}
+          <div className="mt-4 flex justify-center">
+            <Loader2 className="w-6 h-6 text-sage-deep animate-spin" />
+          </div>
         </div>
 
-        {/* Vertical Timeline */}
-        <div className="relative">
-          {/* Thin Sage Center Line (Desktop) / Left Line (Mobile) */}
-          <div className="absolute top-4 bottom-4 left-4 md:left-1/2 -translate-x-1/2 w-[2px] bg-gradient-to-b from-sage-light via-sage-deep/50 to-dustypink/60" />
-
-          <div className="space-y-12 sm:space-y-16">
-            {MILESTONES.map((item, idx) => {
-              const isEven = idx % 2 === 0;
-              const Icon = item.icon;
-
-              return (
-                <motion.div
-                  key={item.step}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-50px' }}
-                  transition={{ duration: 0.7, delay: 0.1 * idx }}
-                  className={`relative flex flex-col md:flex-row items-start ${
-                    isEven ? 'md:flex-row-reverse' : ''
-                  } gap-6 md:gap-12`}
-                >
-                  {/* Timeline Pink Milestone Indicator */}
-                  <div className="absolute left-4 md:left-1/2 -translate-x-1/2 top-4 z-20 flex items-center justify-center">
-                    <div className="relative flex items-center justify-center w-8 h-8 rounded-full bg-cream border-2 border-dustypink shadow-pink-glow">
-                      <span className="w-2.5 h-2.5 rounded-full bg-dustypink animate-pulse" />
+        {/* Horizontal Timeline */}
+        <div className="relative overflow-x-auto py-8">
+          {/* Horizontal line */}
+          <div className="absolute inset-y-0 left-0 right-0 mx-auto h-0.5 w-[calc(100% - 4rem)] bg-gradient-to-r from-sage-light via-sage-deep/50 to-dustypink/60" />
+          <div className="flex space-x-12 px-8">
+            {MILESTONES.map((item, idx) => (
+              <motion.div
+                key={item.step}
+                initial={{ opacity: 0, x: -30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.6, delay: idx * 0.1 }}
+                className="relative flex-shrink-0 w-72"
+              >
+                {/* Dot */}
+                <div className="absolute -top-8 left-1/2 -translate-x-1/2 flex items-center justify-center w-8 h-8 rounded-full bg-cream border-2 border-dustypink shadow-pink-glow">
+                  <span className="w-2.5 h-2.5 rounded-full bg-dustypink animate-pulse" />
+                </div>
+                {/* Card */}
+                <div className="glass-card p-6 sm:p-8 rounded-3xl border border-sage-light/80 hover:border-sage-deep/40 shadow-soft-botanical hover:shadow-card-elevated transition-all duration-300 mt-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="font-mono text-xs uppercase tracking-widest text-sage-deep font-semibold">MILESTONE {item.step}</span>
+                    <div className="w-8 h-8 rounded-xl bg-sage-light/50 flex items-center justify-center text-sage-dark">
+                      <item.icon className="w-4 h-4" />
                     </div>
                   </div>
-
-                  {/* Empty Spacer on opposite side for desktop symmetry */}
-                  <div className="hidden md:block w-1/2" />
-
-                  {/* Milestone Card */}
-                  <div className="w-full md:w-1/2 pl-12 md:pl-0">
-                    <div className="glass-card p-6 sm:p-8 rounded-3xl border border-sage-light/80 hover:border-sage-deep/40 shadow-soft-botanical hover:shadow-card-elevated transition-all duration-300">
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="font-mono text-xs uppercase tracking-widest text-sage-deep font-semibold">
-                          MILESTONE {item.step}
-                        </span>
-                        <div className="w-8 h-8 rounded-xl bg-sage-light/50 flex items-center justify-center text-sage-dark">
-                          <Icon className="w-4 h-4" />
-                        </div>
-                      </div>
-
-                      <h3 className="font-serif text-xl sm:text-2xl text-charcoal-soft font-medium tracking-tight mb-1">
-                        {item.title}
-                      </h3>
-
-                      <p className="text-xs uppercase tracking-wider text-rose-muted font-medium mb-3">
-                        {item.subtitle}
-                      </p>
-
-                      <p className="text-sm text-charcoal-muted leading-relaxed font-sans mb-4">
-                        {item.description}
-                      </p>
-
-                      <div className="flex flex-wrap gap-1.5 pt-2 border-t border-sage-light/50">
-                        {item.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="px-2.5 py-0.5 rounded-full text-[11px] font-sans font-medium bg-cream text-charcoal-soft border border-sage-light"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+                  <h3 className="font-serif text-xl sm:text-2xl text-charcoal-soft font-medium tracking-tight mb-1">{item.title}</h3>
+                  <p className="text-xs uppercase tracking-wider text-rose-muted font-medium mb-3">{item.subtitle}</p>
+                  <p className="text-sm text-charcoal-muted leading-relaxed font-sans mb-4">{item.description}</p>
+                  <div className="flex flex-wrap gap-1.5 pt-2 border-t border-sage-light/50">
+                    {item.tags.map(tag => (
+                      <span key={tag} className="px-2.5 py-0.5 rounded-full text-[11px] font-sans font-medium bg-cream text-charcoal-soft border border-sage-light">{tag}</span>
+                    ))}
                   </div>
-                </motion.div>
-              );
-            })}
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </div>
