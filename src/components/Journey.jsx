@@ -78,10 +78,7 @@ export default function Journey() {
           <p className="mt-3 text-sm sm:text-base text-charcoal-muted leading-relaxed font-sans">
             A timeline of continuous exploration, growth, and hands-on practice.
           </p>
-          {/* Loading animation */}
-          <div className="mt-4 flex justify-center">
-            <Loader2 className="w-6 h-6 text-sage-deep animate-spin" />
-          </div>
+          
         </div>
 
         {/* Horizontal Timeline */}
