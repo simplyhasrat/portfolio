@@ -4,7 +4,7 @@ import { Volume2, VolumeX, Play, Pause, Music, Sparkles } from 'lucide-react';
 export default function AudioPlayer() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-  const [volume, setVolume] = useState(0.35);
+  const [volume, setVolume] = useState(1.0); // default 100% volume
   const [isExpanded, setIsExpanded] = useState(false);
   const [bars, setBars] = useState([20, 45, 70, 35, 55]);
   const hasAutostartedRef = useRef(false);
