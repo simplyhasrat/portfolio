@@ -107,7 +107,7 @@ export default function BunnyPet() {
 
   return (
     <div
-      className="fixed bottom-4 right-4 z-50 pointer-events-none"
+      className="fixed bottom-4 right-4 z-50"
       onClick={handleTickle}
       onTouchStart={handleTickle}
     >
@@ -165,7 +165,7 @@ export default function BunnyPet() {
         )}
       </svg>
       {/* Inline styles for animations */}
-      <style jsx>{`
+      <style>{`
         .blink {
           animation: blinkAnim 0.2s forwards;
         }
