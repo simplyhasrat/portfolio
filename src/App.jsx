@@ -12,6 +12,7 @@ import Footer from './components/Footer';
 import CustomCursor from './components/CustomCursor';
 import ScrollProgress from './components/ScrollProgress';
 import Preloader from './components/Preloader';
+import AudioPlayer from './components/AudioPlayer';
 import BunnyPet from './components/BunnyPet';
 
 export default function App() {
