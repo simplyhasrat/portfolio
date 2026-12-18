@@ -13,7 +13,6 @@ import CustomCursor from './components/CustomCursor';
 import ScrollProgress from './components/ScrollProgress';
 import Preloader from './components/Preloader';
 import AudioPlayer from './components/AudioPlayer';
-import BunnyPet from './components/BunnyPet';
 
 export default function App() {
   const [isLoaded, setIsLoaded] = useState(false);
@@ -84,7 +83,6 @@ export default function App() {
 
       {/* Floating Dreamy Ambient Audio Player */}
       <AudioPlayer />
-      <BunnyPet />
     </div>
   );
 }
