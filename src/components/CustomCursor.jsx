@@ -61,8 +61,9 @@ export default function CustomCursor() {
       <div
         className="fixed top-0 left-0 pointer-events-none z-[100] transition-opacity duration-300 hidden md:block"
         style={{
-          transform: `translate3d(${trailing.x - (isHovered ? 24 : 16)}px, ${trailing.y - (isHovered ? 24 : 16)
-            }px, 0)`,
+          transform: `translate3d(${trailing.x - (isHovered ? 24 : 16)}px, ${
+            trailing.y - (isHovered ? 24 : 16)
+          }px, 0)`,
           width: isHovered ? '48px' : '32px',
           height: isHovered ? '48px' : '32px',
           borderRadius: '50%',

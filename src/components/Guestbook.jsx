@@ -433,8 +433,9 @@ function DoodlePad({
       {/* Drawing Canvas */}
       <div
         ref={wrapperRef}
-        className={`relative w-full overflow-hidden rounded-xl border border-sage-light bg-cream-50 shadow-inner ${expanded ? 'aspect-[16/10]' : 'aspect-[16/10] min-h-[185px]'
-          }`}
+        className={`relative w-full overflow-hidden rounded-xl border border-sage-light bg-cream-50 shadow-inner ${
+          expanded ? 'aspect-[16/10]' : 'aspect-[16/10] min-h-[185px]'
+        }`}
         style={DOTTED_PAPER_STYLE}
       >
         {isEmpty && (
@@ -448,8 +449,9 @@ function DoodlePad({
         <canvas
           ref={canvasRef}
           aria-label="Drawing area"
-          className={`absolute inset-0 h-full w-full touch-none select-none ${tool === 'eraser' ? 'cursor-cell' : 'cursor-crosshair'
-            }`}
+          className={`absolute inset-0 h-full w-full touch-none select-none ${
+            tool === 'eraser' ? 'cursor-cell' : 'cursor-crosshair'
+          }`}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={finishStroke}
@@ -474,10 +476,11 @@ function DoodlePad({
                 aria-label={`Use ${color.label} ink`}
                 aria-pressed={isSelected}
                 title={color.label}
-                className={`h-6 w-6 rounded-full border-2 transition-transform sm:h-5 sm:w-5 ${isSelected
+                className={`h-6 w-6 rounded-full border-2 transition-transform sm:h-5 sm:w-5 ${
+                  isSelected
                     ? 'scale-110 border-charcoal-soft ring-2 ring-sage-light'
                     : 'border-cream-100 hover:scale-110'
-                  }`}
+                }`}
                 style={{ backgroundColor: color.hex }}
               />
             );
@@ -501,8 +504,9 @@ function DoodlePad({
                   aria-label={size.label}
                   aria-pressed={active}
                   title={size.label}
-                  className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors ${active ? 'bg-sage-light/90' : 'hover:bg-sage-light/40'
-                    }`}
+                  className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors ${
+                    active ? 'bg-sage-light/90' : 'hover:bg-sage-light/40'
+                  }`}
                 >
                   <span
                     className="block rounded-full"
@@ -524,10 +528,11 @@ function DoodlePad({
             aria-label={tool === 'eraser' ? 'Switch back to pen' : 'Use eraser'}
             aria-pressed={tool === 'eraser'}
             title={tool === 'eraser' ? 'Pen' : 'Eraser'}
-            className={`inline-flex h-7 w-7 items-center justify-center rounded-full border transition-colors ${tool === 'eraser'
+            className={`inline-flex h-7 w-7 items-center justify-center rounded-full border transition-colors ${
+              tool === 'eraser'
                 ? 'border-sage-dark bg-sage-light text-charcoal-soft'
                 : 'border-transparent text-charcoal-muted hover:bg-sage-light/60 hover:text-charcoal-soft'
-              }`}
+            }`}
           >
             <Eraser className="h-3.5 w-3.5" />
           </button>
@@ -1171,10 +1176,11 @@ export default function Guestbook() {
                     <button
                       type="button"
                       onClick={focusWritePage}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${currentSpread === 0
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                        currentSpread === 0
                           ? 'bg-dustypink text-charcoal-soft shadow-xs'
                           : 'border border-sage-light bg-cream/90 text-charcoal-muted hover:bg-sage-light/50 hover:text-charcoal-soft'
-                        }`}
+                      }`}
                     >
                       <PenLine className="h-3.5 w-3.5" />
                       Write
@@ -1184,10 +1190,11 @@ export default function Guestbook() {
                       <button
                         type="button"
                         onClick={() => goToSpread(currentSpread === 0 ? 1 : currentSpread)}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${currentSpread > 0
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                          currentSpread > 0
                             ? 'bg-sage-light text-sage-dark shadow-xs'
                             : 'border border-sage-light bg-cream/90 text-charcoal-muted hover:bg-sage-light/50 hover:text-charcoal-soft'
-                          }`}
+                        }`}
                       >
                         <BookOpen className="h-3.5 w-3.5" />
                         Notes ({entries.length})
@@ -1243,10 +1250,11 @@ export default function Guestbook() {
                     className="relative rounded-xl bg-[#EAE2D3] p-[3px]"
                     style={{
                       perspective: '1600px',
-                      boxShadow: `inset 0 0 0 1px rgba(130, 151, 126, 0.2), ${isDesktop
+                      boxShadow: `inset 0 0 0 1px rgba(130, 151, 126, 0.2), ${
+                        isDesktop
                           ? `-${stackLayers}px 0 0 -1px #EFE9DC, ${stackLayers}px 0 0 -1px #EFE9DC`
                           : `${stackLayers}px 0 0 -1px #EFE9DC`
-                        }`,
+                      }`,
                     }}
                   >
                     {/* Open Pages Area */}
@@ -1406,8 +1414,9 @@ export default function Guestbook() {
                             transformOrigin: 'left center',
                             transformStyle: 'preserve-3d',
                           }}
-                          className={`pointer-events-none absolute inset-y-[3px] z-30 rounded-r-lg border-l border-sage-light/80 bg-gradient-to-r from-[#EDE5D5] via-[#FCF9F2] to-[#F7F1E5] shadow-[0_0_32px_rgba(44,54,44,0.22)] ${isDesktop ? 'left-1/2 right-[3px]' : 'inset-x-[3px]'
-                            }`}
+                          className={`pointer-events-none absolute inset-y-[3px] z-30 rounded-r-lg border-l border-sage-light/80 bg-gradient-to-r from-[#EDE5D5] via-[#FCF9F2] to-[#F7F1E5] shadow-[0_0_32px_rgba(44,54,44,0.22)] ${
+                            isDesktop ? 'left-1/2 right-[3px]' : 'inset-x-[3px]'
+                          }`}
                         />
                       )}
                     </AnimatePresence>
@@ -1436,10 +1445,11 @@ export default function Guestbook() {
                         onClick={() => goToSpread(index)}
                         aria-label={index === 0 ? 'Go to writing spread' : `Go to spread ${index + 1}`}
                         aria-current={currentSpread === index ? 'page' : undefined}
-                        className={`h-2 rounded-full transition-all duration-300 ${currentSpread === index
+                        className={`h-2 rounded-full transition-all duration-300 ${
+                          currentSpread === index
                             ? 'w-6 bg-sage-dark'
                             : 'w-2 bg-sage-deep/30 hover:bg-sage-deep/60'
-                          }`}
+                        }`}
                       />
                     ))}
                   </div>
