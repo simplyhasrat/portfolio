@@ -13,6 +13,7 @@ export default function Footer() {
     { label: 'Projects', href: '#projects' },
     { label: 'Journey', href: '#journey' },
     { label: 'Contact', href: '#contact' },
+    { label: 'Guestbook', href: '#guestbook' },
   ];
 
   return (

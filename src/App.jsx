@@ -6,8 +6,8 @@ import About from './components/About';
 import Skills from './components/Skills';
 import Projects from './components/Projects';
 import Journey from './components/Journey';
-import Interactive3DSection from './components/Interactive3DSection';
 import Contact from './components/Contact';
+import Guestbook from './components/Guestbook';
 import Footer from './components/Footer';
 import CustomCursor from './components/CustomCursor';
 import ScrollProgress from './components/ScrollProgress';
@@ -72,11 +72,11 @@ export default function App() {
         {/* Section 7: Journey Timeline */}
         <Journey />
 
-        {/* Section 8: Dedicated Interactive 3D Section ("Beyond the screen") */}
-        <Interactive3DSection />
-
-        {/* Section 9: Contact */}
+        {/* Section 8: Contact */}
         <Contact />
+
+        {/* Section 9: Guestbook */}
+        <Guestbook />
       </main>
 
       {/* Section 10: Footer */}

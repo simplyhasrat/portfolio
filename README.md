@@ -50,16 +50,15 @@ Designed with a botanical aesthetic using a sophisticated palette of **Warm Crea
    - Vertical timeline with a thin sage spine and pink glowing milestone nodes
    - Authentic milestones: Exploring programming, Learning Python, Learning HTML & CSS, Working on The Product Guys, and Exploring interactive web development
 
-7. **"Beyond the Screen" — Dedicated 3D Interactive Realm**
-   - Dedicated 3D scene with 360° mouse drag/orbit controls
-   - Interactive atmosphere presets: *Soft Sunlight*, *Dusty Rose*, and *Sage Bloom*
-   - Translucent physical materials with transmission and refraction
-
-8. **Contact & Connect**
+7. **Contact & Connect**
    - Direct contact card with Hasrat Marwaha & `marwahahasrat4279@gmail.com`
    - One-click copy email button with confetti burst and toast feedback
    - "Say Hello →" action opening prefilled mailto
    - Quick message composer drafting formatted emails directly
+
+8. **Guestbook**
+   - Interactive doodle canvas and visitor notes
+   - Notes are saved locally in the visitor's browser
 
 9. **Footer**
    - Minimalist copyright (`© 2026 Hasrat Marwaha. All rights reserved.`)
