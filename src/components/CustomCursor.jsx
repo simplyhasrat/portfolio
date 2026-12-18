@@ -4,6 +4,7 @@ export default function CustomCursor() {
   const [position, setPosition] = useState({ x: -100, y: -100 });
   const [trailing, setTrailing] = useState({ x: -100, y: -100 });
   const [isHovered, setIsHovered] = useState(false);
+  const [isOverCanvas, setIsOverCanvas] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -16,9 +17,11 @@ export default function CustomCursor() {
       setPosition({ x: e.clientX, y: e.clientY });
       setIsVisible(true);
 
-      // Check if target is interactive
+      // Check if target is interactive or a drawing canvas
       const target = e.target;
-      const isInteractive = target.closest('a, button, input, textarea, [role="button"], canvas');
+      const onCanvas = Boolean(target.closest('canvas'));
+      setIsOverCanvas(onCanvas);
+      const isInteractive = !onCanvas && target.closest('a, button, input, textarea, [role="button"]');
       setIsHovered(!!isInteractive);
     };
 
@@ -50,7 +53,7 @@ export default function CustomCursor() {
     return () => cancelAnimationFrame(animationFrameId);
   }, [position]);
 
-  if (!isVisible) return null;
+  if (!isVisible || isOverCanvas) return null;
 
   return (
     <>
@@ -58,9 +61,8 @@ export default function CustomCursor() {
       <div
         className="fixed top-0 left-0 pointer-events-none z-[100] transition-opacity duration-300 hidden md:block"
         style={{
-          transform: `translate3d(${trailing.x - (isHovered ? 24 : 16)}px, ${
-            trailing.y - (isHovered ? 24 : 16)
-          }px, 0)`,
+          transform: `translate3d(${trailing.x - (isHovered ? 24 : 16)}px, ${trailing.y - (isHovered ? 24 : 16)
+            }px, 0)`,
           width: isHovered ? '48px' : '32px',
           height: isHovered ? '48px' : '32px',
           borderRadius: '50%',

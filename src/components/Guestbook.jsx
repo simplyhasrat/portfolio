@@ -2,15 +2,19 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   BookOpen,
+  Check,
   ChevronLeft,
   ChevronRight,
   Eraser,
   Feather,
   Heart,
+  Maximize2,
   PenLine,
   RefreshCw,
   Send,
   Sparkles,
+  Trash2,
+  Undo2,
   X,
 } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
@@ -18,12 +22,22 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase';
 const STORAGE_KEY = 'hasrat-portfolio-guestbook';
 const MAX_DRAWING_LENGTH = 240000;
 const MAX_ENTRIES = 100;
+const EXPORT_WIDTH = 640;
+const EXPORT_HEIGHT = 400;
 const INK_COLORS = [
   { hex: '#353B35', label: 'Charcoal' },
   { hex: '#586A55', label: 'Sage' },
   { hex: '#B98791', label: 'Rose' },
   { hex: '#C67D4B', label: 'Terracotta' },
+  { hex: '#6B8CA6', label: 'Dusty Blue' },
+  { hex: '#C99E4E', label: 'Honey' },
 ];
+const BRUSH_SIZES = [
+  { id: 'fine', label: 'Fine brush', width: 0.0055, dot: 6 },
+  { id: 'medium', label: 'Medium brush', width: 0.01, dot: 10 },
+  { id: 'bold', label: 'Bold brush', width: 0.018, dot: 14 },
+];
+const ERASER_WIDTH = 0.055;
 const TAPE_COLORS = [
   'rgba(220, 230, 213, 0.85)', // sage
   'rgba(233, 191, 200, 0.82)', // dusty pink
@@ -227,6 +241,339 @@ function NotePage({ entry, pageNumber, isNew = false, isLoading = false, onWrite
   );
 }
 
+function drawStrokeOnContext(ctx, stroke, width, height) {
+  const { points, tool, color, strokeWidth } = stroke;
+  if (!points || points.length === 0) return;
+
+  ctx.save();
+  ctx.globalCompositeOperation = tool === 'eraser' ? 'destination-out' : 'source-over';
+  ctx.strokeStyle = tool === 'eraser' ? '#000000' : color;
+  ctx.fillStyle = tool === 'eraser' ? '#000000' : color;
+  ctx.lineWidth = Math.max(1.5, strokeWidth * width);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (points.length === 1) {
+    ctx.beginPath();
+    ctx.arc(points[0].x * width, points[0].y * height, ctx.lineWidth / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+
+  ctx.beginPath();
+  ctx.moveTo(points[0].x * width, points[0].y * height);
+
+  if (points.length === 2) {
+    ctx.lineTo(points[1].x * width, points[1].y * height);
+  } else {
+    for (let i = 1; i < points.length - 1; i += 1) {
+      const currX = points[i].x * width;
+      const currY = points[i].y * height;
+      const nextX = points[i + 1].x * width;
+      const nextY = points[i + 1].y * height;
+      ctx.quadraticCurveTo(currX, currY, (currX + nextX) / 2, (currY + nextY) / 2);
+    }
+    const last = points[points.length - 1];
+    ctx.lineTo(last.x * width, last.y * height);
+  }
+
+  ctx.stroke();
+  ctx.restore();
+}
+
+function renderStrokesToCanvas(canvas, strokes) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const { width, height } = canvas;
+  ctx.clearRect(0, 0, width, height);
+  for (let i = 0; i < strokes.length; i += 1) {
+    drawStrokeOnContext(ctx, strokes[i], width, height);
+  }
+}
+
+function exportStrokesToDataUrl(strokes) {
+  if (!strokes || !strokes.some((stroke) => stroke.tool !== 'eraser')) {
+    return '';
+  }
+  const offscreen = document.createElement('canvas');
+  offscreen.width = EXPORT_WIDTH;
+  offscreen.height = EXPORT_HEIGHT;
+  renderStrokesToCanvas(offscreen, strokes);
+  return offscreen.toDataURL('image/png');
+}
+
+function DoodlePad({
+  strokes,
+  setStrokes,
+  inkColor,
+  setInkColor,
+  brushWidth,
+  setBrushWidth,
+  tool,
+  setTool,
+  onExpand,
+  expanded = false,
+}) {
+  const wrapperRef = useRef(null);
+  const canvasRef = useRef(null);
+  const isDrawingRef = useRef(false);
+  const activeStrokeRef = useRef(null);
+  const strokesRef = useRef(strokes);
+  const [hasActiveStroke, setHasActiveStroke] = useState(false);
+
+  strokesRef.current = strokes;
+
+  const redraw = useCallback((extraStroke = null) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    renderStrokesToCanvas(canvas, strokesRef.current);
+    if (extraStroke) {
+      drawStrokeOnContext(canvas.getContext('2d'), extraStroke, canvas.width, canvas.height);
+    }
+  }, []);
+
+  // Keep canvas resolution matched to displayed box + devicePixelRatio (zero distortion)
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    const canvas = canvasRef.current;
+    if (!wrapper || !canvas) return undefined;
+
+    const syncSize = () => {
+      const rect = wrapper.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nextWidth = Math.round(rect.width * dpr);
+      const nextHeight = Math.round(rect.height * dpr);
+      if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
+        canvas.width = nextWidth;
+        canvas.height = nextHeight;
+      }
+      redraw(activeStrokeRef.current);
+    };
+
+    syncSize();
+    const observer = new ResizeObserver(syncSize);
+    observer.observe(wrapper);
+    return () => observer.disconnect();
+  }, [redraw]);
+
+  // Repaint whenever committed strokes change (undo, clear, modal sync)
+  useEffect(() => {
+    redraw(activeStrokeRef.current);
+  }, [strokes, redraw]);
+
+  const getNormalizedPoint = (event) => {
+    const bounds = canvasRef.current.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width)),
+      y: Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height)),
+    };
+  };
+
+  const handlePointerDown = (event) => {
+    if (event.button !== 0 && event.pointerType === 'mouse') return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    event.preventDefault();
+    canvas.setPointerCapture(event.pointerId);
+
+    const point = getNormalizedPoint(event);
+    const stroke = {
+      tool,
+      color: inkColor,
+      strokeWidth: tool === 'eraser' ? ERASER_WIDTH : brushWidth,
+      points: [point],
+    };
+
+    isDrawingRef.current = true;
+    activeStrokeRef.current = stroke;
+    setHasActiveStroke(true);
+    drawStrokeOnContext(canvas.getContext('2d'), stroke, canvas.width, canvas.height);
+  };
+
+  const handlePointerMove = (event) => {
+    if (!isDrawingRef.current || !activeStrokeRef.current) return;
+    event.preventDefault();
+
+    const point = getNormalizedPoint(event);
+    const points = activeStrokeRef.current.points;
+    const prev = points[points.length - 1];
+    // Ignore tiny jitter movements for cleaner, smoother curves
+    if (prev && Math.hypot(point.x - prev.x, point.y - prev.y) < 0.0025) return;
+
+    points.push(point);
+    redraw(activeStrokeRef.current);
+  };
+
+  const finishStroke = () => {
+    if (!isDrawingRef.current || !activeStrokeRef.current) return;
+    const finished = activeStrokeRef.current;
+    isDrawingRef.current = false;
+    activeStrokeRef.current = null;
+    setHasActiveStroke(false);
+    setStrokes((current) => [...current, finished]);
+  };
+
+  const handleUndo = () => {
+    setStrokes((current) => current.slice(0, -1));
+  };
+
+  const handleClear = () => {
+    activeStrokeRef.current = null;
+    setHasActiveStroke(false);
+    setStrokes([]);
+  };
+
+  const isEmpty = strokes.length === 0 && !hasActiveStroke;
+
+  return (
+    <div className="space-y-2.5">
+      {/* Drawing Canvas */}
+      <div
+        ref={wrapperRef}
+        className={`relative w-full overflow-hidden rounded-xl border border-sage-light bg-cream-50 shadow-inner ${expanded ? 'aspect-[16/10]' : 'aspect-[16/10] min-h-[185px]'
+          }`}
+        style={DOTTED_PAPER_STYLE}
+      >
+        {isEmpty && (
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 text-charcoal-faint/65">
+            <PenLine className="h-4 w-4" />
+            <span className="font-sans text-xs">
+              {expanded ? 'Sketch freely with mouse, trackpad, or touch' : 'Doodle here (optional)'}
+            </span>
+          </div>
+        )}
+        <canvas
+          ref={canvasRef}
+          aria-label="Drawing area"
+          className={`absolute inset-0 h-full w-full touch-none select-none ${tool === 'eraser' ? 'cursor-cell' : 'cursor-crosshair'
+            }`}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={finishStroke}
+          onPointerCancel={finishStroke}
+        />
+      </div>
+
+      {/* Color & Tool Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* Ink palette */}
+        <div className="flex items-center gap-1.5" aria-label="Choose ink color">
+          {INK_COLORS.map((color) => {
+            const isSelected = tool === 'pen' && inkColor === color.hex;
+            return (
+              <button
+                key={color.hex}
+                type="button"
+                onClick={() => {
+                  setTool('pen');
+                  setInkColor(color.hex);
+                }}
+                aria-label={`Use ${color.label} ink`}
+                aria-pressed={isSelected}
+                title={color.label}
+                className={`h-6 w-6 rounded-full border-2 transition-transform sm:h-5 sm:w-5 ${isSelected
+                    ? 'scale-110 border-charcoal-soft ring-2 ring-sage-light'
+                    : 'border-cream-100 hover:scale-110'
+                  }`}
+                style={{ backgroundColor: color.hex }}
+              />
+            );
+          })}
+        </div>
+
+        {/* Tool buttons */}
+        <div className="flex items-center gap-1">
+          {/* Brush sizes */}
+          <div className="mr-0.5 flex items-center gap-0.5 rounded-full border border-sage-light/80 bg-cream-50 px-1 py-0.5">
+            {BRUSH_SIZES.map((size) => {
+              const active = tool === 'pen' && brushWidth === size.width;
+              return (
+                <button
+                  key={size.id}
+                  type="button"
+                  onClick={() => {
+                    setTool('pen');
+                    setBrushWidth(size.width);
+                  }}
+                  aria-label={size.label}
+                  aria-pressed={active}
+                  title={size.label}
+                  className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors ${active ? 'bg-sage-light/90' : 'hover:bg-sage-light/40'
+                    }`}
+                >
+                  <span
+                    className="block rounded-full"
+                    style={{
+                      width: `${size.dot}px`,
+                      height: `${size.dot}px`,
+                      backgroundColor: active ? inkColor : '#879187',
+                    }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Eraser toggle */}
+          <button
+            type="button"
+            onClick={() => setTool((current) => (current === 'eraser' ? 'pen' : 'eraser'))}
+            aria-label={tool === 'eraser' ? 'Switch back to pen' : 'Use eraser'}
+            aria-pressed={tool === 'eraser'}
+            title={tool === 'eraser' ? 'Pen' : 'Eraser'}
+            className={`inline-flex h-7 w-7 items-center justify-center rounded-full border transition-colors ${tool === 'eraser'
+                ? 'border-sage-dark bg-sage-light text-charcoal-soft'
+                : 'border-transparent text-charcoal-muted hover:bg-sage-light/60 hover:text-charcoal-soft'
+              }`}
+          >
+            <Eraser className="h-3.5 w-3.5" />
+          </button>
+
+          {/* Undo */}
+          <button
+            type="button"
+            onClick={handleUndo}
+            disabled={strokes.length === 0}
+            aria-label="Undo last stroke"
+            title="Undo (Ctrl/Cmd+Z)"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-full text-charcoal-muted transition-colors hover:bg-sage-light/60 hover:text-charcoal-soft disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            <Undo2 className="h-3.5 w-3.5" />
+          </button>
+
+          {/* Clear */}
+          <button
+            type="button"
+            onClick={handleClear}
+            disabled={strokes.length === 0}
+            aria-label="Clear doodle"
+            title="Clear doodle"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-full text-charcoal-muted transition-colors hover:bg-dustypink/40 hover:text-rose-deep disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+
+          {/* Expand modal trigger */}
+          {!expanded && onExpand && (
+            <button
+              type="button"
+              onClick={onExpand}
+              aria-label="Expand doodle pad"
+              title="Bigger sketchpad"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-sage-light bg-cream-50 text-sage-dark transition-colors hover:border-sage-deep/50 hover:bg-sage-light/60"
+            >
+              <Maximize2 className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ComposerPage({
   name,
   setName,
@@ -236,98 +583,25 @@ function ComposerPage({
   setHoneypot,
   inkColor,
   setInkColor,
-  draftDrawing,
-  setDraftDrawing,
+  brushWidth,
+  setBrushWidth,
+  tool,
+  setTool,
+  draftStrokes,
+  setDraftStrokes,
+  onExpandPad,
   onSubmit,
   isSubmitting,
   submitError,
   nameInputRef,
   compactHeader = false,
 }) {
-  const canvasRef = useRef(null);
-  const isDrawingRef = useRef(false);
-  const hasDrawingRef = useRef(Boolean(draftDrawing));
-
-  // Restore any in-progress doodle when returning to this page
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    if (draftDrawing) {
-      const img = new Image();
-      img.onload = () => {
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        hasDrawingRef.current = true;
-      };
-      img.src = draftDrawing;
-    } else {
-      hasDrawingRef.current = false;
-    }
-  }, []);
-
-  const getCanvasPoint = (event) => {
-    const canvas = canvasRef.current;
-    const bounds = canvas.getBoundingClientRect();
-    return {
-      x: ((event.clientX - bounds.left) / bounds.width) * canvas.width,
-      y: ((event.clientY - bounds.top) / bounds.height) * canvas.height,
-    };
-  };
-
-  const startDrawing = (event) => {
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    const point = getCanvasPoint(event);
-    isDrawingRef.current = true;
-    canvas.setPointerCapture(event.pointerId);
-    ctx.beginPath();
-    ctx.moveTo(point.x, point.y);
-    ctx.lineTo(point.x + 0.1, point.y + 0.1);
-    ctx.strokeStyle = inkColor;
-    ctx.lineWidth = 4.5;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.stroke();
-    hasDrawingRef.current = true;
-  };
-
-  const continueDrawing = (event) => {
-    if (!isDrawingRef.current) return;
-    const ctx = canvasRef.current.getContext('2d');
-    const point = getCanvasPoint(event);
-    ctx.lineTo(point.x, point.y);
-    ctx.stroke();
-    hasDrawingRef.current = true;
-  };
-
-  const stopDrawing = () => {
-    if (!isDrawingRef.current) return;
-    isDrawingRef.current = false;
-    if (hasDrawingRef.current && canvasRef.current) {
-      setDraftDrawing(canvasRef.current.toDataURL('image/png'));
-    }
-  };
-
-  const clearDrawing = () => {
-    const canvas = canvasRef.current;
-    if (canvas) {
-      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-    }
-    hasDrawingRef.current = false;
-    setDraftDrawing('');
-  };
-
   const handleFormSubmit = async (event) => {
     event.preventDefault();
     if (isSubmitting || !name.trim() || !message.trim()) return;
-    const dataUrl =
-      hasDrawingRef.current && canvasRef.current
-        ? canvasRef.current.toDataURL('image/png')
-        : '';
+    const dataUrl = exportStrokesToDataUrl(draftStrokes);
     const saved = await onSubmit(dataUrl);
-    if (saved) clearDrawing();
+    if (saved) setDraftStrokes([]);
   };
 
   return (
@@ -352,52 +626,18 @@ function ComposerPage({
           <Sparkles className="h-4 w-4 shrink-0 text-rose-muted" />
         </div>
 
-        {/* Doodle Pad */}
-        <div className="overflow-hidden rounded-xl border border-sage-light bg-cream-50 p-1.5 shadow-inner">
-          <canvas
-            ref={canvasRef}
-            width="900"
-            height="360"
-            aria-label="Drawing area"
-            className="h-36 w-full touch-none cursor-crosshair rounded-lg sm:h-40"
-            style={DOTTED_PAPER_STYLE}
-            onPointerDown={startDrawing}
-            onPointerMove={continueDrawing}
-            onPointerUp={stopDrawing}
-            onPointerCancel={stopDrawing}
-            onPointerLeave={stopDrawing}
-          />
-        </div>
-
-        {/* Ink controls */}
-        <div className="mt-2.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2" aria-label="Choose ink color">
-            {INK_COLORS.map((color) => (
-              <button
-                key={color.hex}
-                type="button"
-                onClick={() => setInkColor(color.hex)}
-                aria-label={`Use ${color.label} ink`}
-                aria-pressed={inkColor === color.hex}
-                title={color.label}
-                className={`h-5 w-5 rounded-full border-2 transition-transform ${
-                  inkColor === color.hex
-                    ? 'scale-110 border-charcoal-soft ring-2 ring-sage-light'
-                    : 'border-cream-100 hover:scale-110'
-                }`}
-                style={{ backgroundColor: color.hex }}
-              />
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={clearDrawing}
-            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] text-charcoal-muted transition-colors hover:bg-sage-light/60 hover:text-charcoal-soft"
-          >
-            <Eraser className="h-3 w-3" />
-            Clear
-          </button>
-        </div>
+        {/* Upgraded smooth Doodle Pad */}
+        <DoodlePad
+          strokes={draftStrokes}
+          setStrokes={setDraftStrokes}
+          inkColor={inkColor}
+          setInkColor={setInkColor}
+          brushWidth={brushWidth}
+          setBrushWidth={setBrushWidth}
+          tool={tool}
+          setTool={setTool}
+          onExpand={onExpandPad}
+        />
 
         {/* Inputs styled like notebook lines */}
         <div className="mt-4 space-y-3">
@@ -504,10 +744,13 @@ export default function Guestbook() {
 
   // Draft composer state (preserved while flipping through pages)
   const [inkColor, setInkColor] = useState(INK_COLORS[0].hex);
+  const [brushWidth, setBrushWidth] = useState(BRUSH_SIZES[1].width);
+  const [tool, setTool] = useState('pen');
+  const [isPadExpanded, setIsPadExpanded] = useState(false);
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   const [honeypot, setHoneypot] = useState('');
-  const [draftDrawing, setDraftDrawing] = useState('');
+  const [draftStrokes, setDraftStrokes] = useState([]);
 
   const loadEntries = useCallback(async () => {
     if (!isSupabaseConfigured || !supabase) {
@@ -627,11 +870,22 @@ export default function Guestbook() {
     const handleKeyDown = (event) => {
       const tag = event.target?.tagName?.toLowerCase();
       const isTyping = tag === 'input' || tag === 'textarea';
-      if (event.key === 'Escape') {
-        setIsOpen(false);
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z' && !isTyping) {
+        if (currentSpread === 0 || isPadExpanded) {
+          event.preventDefault();
+          setDraftStrokes((current) => current.slice(0, -1));
+        }
         return;
       }
-      if (isTyping) return;
+      if (event.key === 'Escape') {
+        if (isPadExpanded) {
+          setIsPadExpanded(false);
+        } else {
+          setIsOpen(false);
+        }
+        return;
+      }
+      if (isTyping || isPadExpanded) return;
       if (event.key === 'ArrowRight') {
         goToSpread(currentSpread + 1);
       } else if (event.key === 'ArrowLeft') {
@@ -640,7 +894,7 @@ export default function Guestbook() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentSpread, goToSpread, isOpen]);
+  }, [currentSpread, goToSpread, isOpen, isPadExpanded]);
 
   const handleOpen = (initialSpread = 0) => {
     setCurrentSpread(Math.max(0, Math.min(spreads.length - 1, initialSpread)));
@@ -698,7 +952,7 @@ export default function Guestbook() {
       setName('');
       setMessage('');
       setHoneypot('');
-      setDraftDrawing('');
+      setDraftStrokes([]);
 
       // On mobile, flip directly to the new note (page 1); on desktop it appears on the right page of spread 0.
       if (!isDesktop) {
@@ -917,11 +1171,10 @@ export default function Guestbook() {
                     <button
                       type="button"
                       onClick={focusWritePage}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                        currentSpread === 0
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${currentSpread === 0
                           ? 'bg-dustypink text-charcoal-soft shadow-xs'
                           : 'border border-sage-light bg-cream/90 text-charcoal-muted hover:bg-sage-light/50 hover:text-charcoal-soft'
-                      }`}
+                        }`}
                     >
                       <PenLine className="h-3.5 w-3.5" />
                       Write
@@ -931,11 +1184,10 @@ export default function Guestbook() {
                       <button
                         type="button"
                         onClick={() => goToSpread(currentSpread === 0 ? 1 : currentSpread)}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                          currentSpread > 0
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${currentSpread > 0
                             ? 'bg-sage-light text-sage-dark shadow-xs'
                             : 'border border-sage-light bg-cream/90 text-charcoal-muted hover:bg-sage-light/50 hover:text-charcoal-soft'
-                        }`}
+                          }`}
                       >
                         <BookOpen className="h-3.5 w-3.5" />
                         Notes ({entries.length})
@@ -991,11 +1243,10 @@ export default function Guestbook() {
                     className="relative rounded-xl bg-[#EAE2D3] p-[3px]"
                     style={{
                       perspective: '1600px',
-                      boxShadow: `inset 0 0 0 1px rgba(130, 151, 126, 0.2), ${
-                        isDesktop
+                      boxShadow: `inset 0 0 0 1px rgba(130, 151, 126, 0.2), ${isDesktop
                           ? `-${stackLayers}px 0 0 -1px #EFE9DC, ${stackLayers}px 0 0 -1px #EFE9DC`
                           : `${stackLayers}px 0 0 -1px #EFE9DC`
-                      }`,
+                        }`,
                     }}
                   >
                     {/* Open Pages Area */}
@@ -1030,8 +1281,13 @@ export default function Guestbook() {
                                 setHoneypot={setHoneypot}
                                 inkColor={inkColor}
                                 setInkColor={setInkColor}
-                                draftDrawing={draftDrawing}
-                                setDraftDrawing={setDraftDrawing}
+                                brushWidth={brushWidth}
+                                setBrushWidth={setBrushWidth}
+                                tool={tool}
+                                setTool={setTool}
+                                draftStrokes={draftStrokes}
+                                setDraftStrokes={setDraftStrokes}
+                                onExpandPad={() => setIsPadExpanded(true)}
                                 onSubmit={handleSubmitNote}
                                 isSubmitting={isSubmitting}
                                 submitError={submitError}
@@ -1072,8 +1328,13 @@ export default function Guestbook() {
                               setHoneypot={setHoneypot}
                               inkColor={inkColor}
                               setInkColor={setInkColor}
-                              draftDrawing={draftDrawing}
-                              setDraftDrawing={setDraftDrawing}
+                              brushWidth={brushWidth}
+                              setBrushWidth={setBrushWidth}
+                              tool={tool}
+                              setTool={setTool}
+                              draftStrokes={draftStrokes}
+                              setDraftStrokes={setDraftStrokes}
+                              onExpandPad={() => setIsPadExpanded(true)}
                               onSubmit={handleSubmitNote}
                               isSubmitting={isSubmitting}
                               submitError={submitError}
@@ -1145,9 +1406,8 @@ export default function Guestbook() {
                             transformOrigin: 'left center',
                             transformStyle: 'preserve-3d',
                           }}
-                          className={`pointer-events-none absolute inset-y-[3px] z-30 rounded-r-lg border-l border-sage-light/80 bg-gradient-to-r from-[#EDE5D5] via-[#FCF9F2] to-[#F7F1E5] shadow-[0_0_32px_rgba(44,54,44,0.22)] ${
-                            isDesktop ? 'left-1/2 right-[3px]' : 'inset-x-[3px]'
-                          }`}
+                          className={`pointer-events-none absolute inset-y-[3px] z-30 rounded-r-lg border-l border-sage-light/80 bg-gradient-to-r from-[#EDE5D5] via-[#FCF9F2] to-[#F7F1E5] shadow-[0_0_32px_rgba(44,54,44,0.22)] ${isDesktop ? 'left-1/2 right-[3px]' : 'inset-x-[3px]'
+                            }`}
                         />
                       )}
                     </AnimatePresence>
@@ -1176,11 +1436,10 @@ export default function Guestbook() {
                         onClick={() => goToSpread(index)}
                         aria-label={index === 0 ? 'Go to writing spread' : `Go to spread ${index + 1}`}
                         aria-current={currentSpread === index ? 'page' : undefined}
-                        className={`h-2 rounded-full transition-all duration-300 ${
-                          currentSpread === index
+                        className={`h-2 rounded-full transition-all duration-300 ${currentSpread === index
                             ? 'w-6 bg-sage-dark'
                             : 'w-2 bg-sage-deep/30 hover:bg-sage-deep/60'
-                        }`}
+                          }`}
                       />
                     ))}
                   </div>
@@ -1220,6 +1479,75 @@ export default function Guestbook() {
           </p>
         </div>
       </div>
+
+      {/* Expanded Full-Size Sketchpad Modal */}
+      <AnimatePresence>
+        {isPadExpanded && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[120] flex items-center justify-center bg-charcoal-soft/45 p-4 backdrop-blur-sm"
+            onClick={() => setIsPadExpanded(false)}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Expanded doodle pad"
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(event) => event.stopPropagation()}
+              className="w-full max-w-2xl rounded-3xl border border-sage-light bg-[#FAF6EE] p-5 shadow-card-elevated sm:p-6"
+            >
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-sage-dark">
+                    Sketchpad
+                  </span>
+                  <h3 className="font-serif text-xl text-charcoal-soft">Take your time with it</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsPadExpanded(false)}
+                  aria-label="Close sketchpad"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-sage-light bg-cream text-charcoal-muted transition-colors hover:bg-sage-light/50 hover:text-charcoal-soft"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <DoodlePad
+                strokes={draftStrokes}
+                setStrokes={setDraftStrokes}
+                inkColor={inkColor}
+                setInkColor={setInkColor}
+                brushWidth={brushWidth}
+                setBrushWidth={setBrushWidth}
+                tool={tool}
+                setTool={setTool}
+                expanded
+              />
+
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <span className="text-[11px] text-charcoal-faint">
+                  Tip: press <kbd className="rounded border border-sage-light bg-cream px-1.5 py-0.5 font-mono text-[10px]">Ctrl/Cmd+Z</kbd> to undo
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsPadExpanded(false)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-charcoal-soft px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-cream transition-all hover:bg-sage-dark"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  Done
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
