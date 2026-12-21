@@ -1033,3 +1033,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .gallery-feature { animation: none; }
   .gallery-list button { transition: none; }
 }
+
+.gallery-description a.contact-link {
+  display: inline-flex;
+  margin: .35em 0 0;
+  color: white;
+}
+.gallery-description a.contact-link:hover,
+.gallery-description a.contact-link:focus-visible {
+  color: #101010;
+}

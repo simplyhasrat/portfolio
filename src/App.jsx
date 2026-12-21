@@ -88,7 +88,7 @@ function ProjectViewer({ onClose }) {
           <small>{project.tags}</small>
           <h2>{project.title}</h2>
           <p>{project.text}</p>
-          {project.link && <a href={project.link} target="_blank" rel="noreferrer">Visit project ↗</a>}
+          {project.link && <a className="graphic-button contact-link" href={project.link} target="_blank" rel="noreferrer"><span>Visit project</span><span className="contact-link-arrow" aria-hidden="true">↗</span></a>}
         </div>
       </article>
       <nav className="gallery-list" aria-label="Select a project">
