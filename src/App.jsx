@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
+import CustomCursor from './components/CustomCursor';
 
 const panels = [
   { id: 'about', title: 'Who I am', color: 'pink', caption: 'Hasrat Marwaha' },
   { id: 'projects', title: 'My work', color: 'silver', caption: 'Selected projects' },
   { id: 'skills', title: 'What I do', color: 'blue', caption: 'Code / Product / Security' },
   { id: 'journey', title: 'My journey', color: 'green', caption: 'From Python to the web' },
-  { id: 'guestbook', title: 'What’s next', color: 'orange', caption: 'Guestbook ↗' },
-  { id: 'contact', title: 'Contact', color: 'checks', caption: 'Say hello ➜' },
+  { id: 'guestbook', title: 'What’s next', color: 'orange', caption: 'Guestbook' },
+  { id: 'contact', title: 'Contact', color: 'checks', caption: 'Say hello' },
 ];
 
 const pages = {
@@ -40,10 +42,6 @@ const titleLines = { about: ['Who', 'I am'], projects: ['My', 'work'], skills: [
 
 function Title({ id }) {
   return titleLines[id].map(line => <span className="title-line" key={line}>{line}</span>);
-}
-
-function ArrowMark() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 V2 H22 V21 H14 V15 L7 22 L2 17 L10 9 Z" fill="currentColor" /></svg>;
 }
 
 const shapes = [
@@ -104,6 +102,41 @@ function currentPanel() {
   return panels.some(p => p.id === id) ? id : null;
 }
 
+function panelAreas(active) {
+  if (!active) return {};
+  const selected = panels.findIndex(p => p.id === active);
+  const row = Math.floor(selected / 3);
+  const col = selected % 3;
+  const left = col === 0 ? 0 : col === 1 ? 1 : 2;
+  const mainTop = row === 0 ? 1 : 2;
+  const stripTop = row === 0 ? 5 : 1;
+  const stripBottom = stripTop + 1;
+  const areas = {};
+  const assign = (index, x, y, width, height, size) => {
+    areas[panels[index].id] = {
+      area: `${y} / ${x + 1} / ${y + height} / ${x + width + 1}`,
+      size,
+    };
+  };
+  assign(selected, left, mainTop, 4, 4, 'large');
+  const sameRow = [0, 1, 2].filter(c => c !== col);
+  if (col === 0) {
+    sameRow.forEach((c, i) => assign(row * 3 + c, 4 + i, mainTop, 1, 4, 'narrow'));
+  } else if (col === 2) {
+    sameRow.forEach((c, i) => assign(row * 3 + c, i, mainTop, 1, 4, 'narrow'));
+  } else {
+    assign(row * 3, 0, mainTop, 1, 4, 'narrow');
+    assign(row * 3 + 2, 5, mainTop, 1, 4, 'narrow');
+  }
+  const widths = col === 2 ? [1, 1, 4] : [4, 1, 1];
+  let x = 0;
+  widths.forEach((width, c) => {
+    assign((1 - row) * 3 + c, x, stripTop, width, stripBottom - stripTop, width === 4 ? 'wide' : 'small');
+    x += width;
+  });
+  return areas;
+}
+
 export default function App() {
   const [active, setActive] = useState(currentPanel);
   const [page, setPage] = useState(0);
@@ -123,14 +156,17 @@ export default function App() {
     setActive(id);
     setPage(0);
   }
-  const ordered = active ? [panels.find(p => p.id === active), ...panels.filter(p => p.id !== active)] : panels;
-  return <main className={'graphic-grid' + (active ? ' has-active' : '')} aria-label="Portfolio">
-    {ordered.map((panel, slot) => {
+  const areas = panelAreas(active);
+  const reducedMotion = useReducedMotion();
+  return <>
+  <CustomCursor />
+  <main className={'graphic-grid' + (active ? ' has-active' : '')} aria-label="Portfolio">
+    {panels.map((panel, slot) => {
       const index = panels.indexOf(panel);
       const expanded = active === panel.id;
       const list = pages[panel.id] || [];
       const detail = list[page];
-      return <section key={panel.id} className={'graphic-panel panel-' + panel.color + ' slot-' + slot + (expanded ? ' expanded' : '')}>
+      return <motion.section key={panel.id} layout={!reducedMotion} transition={{ layout: { duration: .45, ease: [.22, 1, .36, 1] } }} style={areas[panel.id] ? { gridArea: areas[panel.id].area } : undefined} className={'graphic-panel panel-' + panel.color + ' slot-' + slot + (areas[panel.id] ? ' size-' + areas[panel.id].size : '') + (expanded ? ' expanded' : '')}>
         <NumberArt index={index} />
         {expanded ? <>
           <div className="graphic-heading">
@@ -139,7 +175,16 @@ export default function App() {
           </div>
           <button className="graphic-close" aria-label="Close section" onClick={() => navigate(null)}>×</button>
           <div className="graphic-detail" key={panel.id + page}>
-            {panel.id === 'guestbook' ? <Guestbook /> : <>
+            {panel.id === 'guestbook' ? <Guestbook /> : panel.id === 'skills' ?
+              <div className="skill-columns">
+                {[
+                  ['W', 'Web development', 'Responsive interfaces and interactive experiences.', 'HTML · CSS · Python'],
+                  ['P', 'Product thinking', 'User research, strategy and feature prioritization.', 'UX · Strategy · Teardowns'],
+                  ['S', 'Security', 'Networking and security fundamentals.', 'Kali Linux · TCP/IP · DNS'],
+                ].map(([letter, title, description, tags]) => <article key={letter}>
+                  <small>{letter} for</small><h2>{title}</h2><p>{description}</p><strong>{tags}</strong>
+                </article>)}
+              </div> : <>
               <div className={'detail-layout' + (detail?.image ? ' with-image' : '')}>
                 <div>
                   <h2>{detail?.heading}</h2>
@@ -161,11 +206,11 @@ export default function App() {
             <span className="graphic-index">0{index + 1}</span>
             <span className="graphic-title"><Title id={panel.id} /></span>
           </span>
-          <span className="graphic-arrow" aria-hidden="true"><ArrowMark /></span>
           <span className="graphic-caption">{panel.caption}</span>
           <span className="graphic-corner" aria-hidden="true" />
         </button>}
-      </section>;
+      </motion.section>;
     })}
-  </main>;
+  </main>
+  </>;
 }
