@@ -185,12 +185,12 @@ function panelAreas(active) {
     };
   };
   if (active === 'guestbook') {
-    assign(4, 1, 1, 4, 4, 'large');
-    assign(0, 0, 1, 1, 4, 'narrow');
-    assign(2, 5, 1, 1, 4, 'narrow');
-    assign(3, 0, 5, 4, 1, 'wide');
-    assign(1, 4, 5, 1, 1, 'small');
-    assign(5, 5, 5, 1, 1, 'small');
+    assign(4, 1, 2, 4, 4, 'large');
+    assign(0, 0, 1, 1, 1, 'small');
+    assign(1, 1, 1, 4, 1, 'wide');
+    assign(2, 5, 1, 1, 1, 'small');
+    assign(3, 0, 2, 1, 4, 'narrow');
+    assign(5, 5, 2, 1, 4, 'narrow');
     return areas;
   }
   assign(selected, left, mainTop, 4, 4, 'large');
