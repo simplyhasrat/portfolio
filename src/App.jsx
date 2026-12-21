@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import CustomCursor from './components/CustomCursor';
@@ -11,32 +11,6 @@ const panels = [
   { id: 'guestbook', title: 'What’s next', color: 'orange', caption: 'Guestbook' },
   { id: 'contact', title: 'Contact', color: 'checks', caption: 'Say hello' },
 ];
-
-const pages = {
-  about: [
-    { heading: 'I build digital experiences with creativity and code.', text: 'I’m Hasrat Marwaha, a developer interested in web development, product management and cybersecurity.', image: '/images/hasrat.png' },
-    { heading: 'Thoughtful design. Reliable code.', text: 'I combine Python, HTML and CSS with foundations in networking, Kali Linux and user centered product thinking. I care about secure, accessible and useful experiences.' },
-  ],
-  projects: [
-    { heading: 'The Product Guys', text: 'A product learning and teardown platform. I worked on frontend development and interface polish, with a focus on responsive layouts and clear presentation.', image: '/projects/the-product-guys.jpg', link: 'https://productguys.arthakram.in/', label: 'Visit project ↗' },
-    { heading: 'Interactive web studies', text: 'Experiments in interactive canvas, 3D experiences and motion. Exploring how real time feedback can make interfaces feel more responsive.' },
-  ],
-  skills: [
-    { heading: 'Web development', text: 'HTML5, CSS3, responsive layouts, interactive interfaces and Python programming. I use semantic structure and accessible design to build usable experiences.' },
-    { heading: 'Product thinking', text: 'Product strategy, user research, feature prioritization and teardowns. I connect user needs with practical decisions about what to build.' },
-    { heading: 'Security & networking', text: 'Kali Linux, security fundamentals, TCP/IP, DNS, routing and network protocols. I’m interested in how systems communicate and how to keep them secure.' },
-  ],
-  journey: [
-    { heading: '01 / Programming', text: 'I started by exploring computational thinking and algorithms, then learned Python through structured scripts and problem solving.' },
-    { heading: '02 / Systems', text: 'I explored networking, the OSI model, TCP/IP and cybersecurity fundamentals using Kali Linux.' },
-    { heading: '03 / The web', text: 'HTML and CSS introduced me to responsive interfaces. My work on The Product Guys brought product thinking and frontend development together.' },
-    { heading: '04 / What’s ahead', text: 'I’m exploring interactive web development, motion and creative frontend experiences.' },
-  ],
-  contact: [
-    { heading: 'Let’s connect.', text: 'For opportunities, collaborations or a conversation about building something useful, send me an email.', link: 'mailto:marwahahasrat4279@gmail.com', label: 'Email me ↗' },
-    { heading: 'Find me online', text: 'Explore my work and professional profile.', link: 'https://github.com/simplyhasrat', label: 'GitHub ↗', extra: 'https://www.linkedin.com/in/hasratmarwaha/' },
-  ],
-};
 
 const titleLines = { about: ['Who', 'I am'], projects: ['My', 'work'], skills: ['What', 'I do'], journey: ['My', 'journey'], guestbook: ['What’s', 'next'], contact: ['Contact'] };
 
@@ -102,6 +76,98 @@ function currentPanel() {
   return panels.some(p => p.id === id) ? id : null;
 }
 
+function RevealStatement({ text, highlights = [] }) {
+  return <h2 className="reveal-statement" aria-label={text}>
+    {text.split(' ').map((word, i) => <span className="word-mask" key={i} aria-hidden="true">
+      <span className={highlights.includes(i) ? 'word-highlight' : ''} style={{ animationDelay: `${i * 35 + 90}ms` }}>{word}</span>{' '}
+    </span>)}
+  </h2>;
+}
+
+const milestones = [
+  ['01', 'Programming', 'Python', 'Built a foundation in logic and problem solving.'],
+  ['02', 'Systems', 'Networking', 'Explored TCP/IP, routing and Kali Linux.'],
+  ['03', 'Frontend', 'Web design', 'Built responsive pages with HTML and CSS.'],
+  ['04', 'Product', 'The Product Guys', 'Connected product thinking with frontend work.'],
+];
+
+const projects = [
+  { title: 'The Product Guys', text: 'A product learning and teardown platform. Frontend development and interface polish for a responsive learning experience.', tags: 'HTML · CSS · Product management', image: '/projects/the-product-guys.jpg', link: 'https://productguys.arthakram.in/' },
+  { title: 'Interactive web studies', text: 'Experiments with interactive canvas, 3D experiences and motion, exploring responsive interfaces and real time feedback.', tags: 'Creative development · Motion · Canvas', image: '/shot_mac_window.png' },
+];
+
+function ProjectViewer({ onClose }) {
+  const [index, setIndex] = useState(0);
+  const close = useRef(null);
+  const project = projects[index];
+  useEffect(() => {
+    const previous = document.activeElement;
+    const grid = document.querySelector('.graphic-grid');
+    if (grid) grid.inert = true;
+    close.current?.focus();
+    const key = e => {
+      if (e.key === 'ArrowRight') setIndex(i => (i + 1) % projects.length);
+      if (e.key === 'ArrowLeft') setIndex(i => (i + projects.length - 1) % projects.length);
+    };
+    window.addEventListener('keydown', key);
+    return () => {
+      window.removeEventListener('keydown', key);
+      if (grid) grid.inert = false;
+      previous?.focus?.();
+    };
+  }, []);
+  return <div className="project-overlay" role="dialog" aria-modal="true" aria-label="Project viewer">
+    <div className="project-stage" key={index} style={{ backgroundImage: `url('${project.image}')` }} />
+    <div className="project-tools">
+      <button onClick={() => setIndex(i => (i + projects.length - 1) % projects.length)} aria-label="Previous project">←</button>
+      <span>{String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
+      <button onClick={() => setIndex(i => (i + 1) % projects.length)} aria-label="Next project">→</button>
+    </div>
+    <button ref={close} className="project-close" onClick={onClose} aria-label="Close project viewer">×</button>
+    <div className="project-info" key={project.title}>
+      <h2>{project.title}</h2><p>{project.text}</p><small>{project.tags}</small>
+      {project.link && <a href={project.link} target="_blank" rel="noreferrer">Visit project ↗</a>}
+    </div>
+  </div>;
+}
+
+function SectionContent({ id, navigate }) {
+  const [more, setMore] = useState(false);
+  if (id === 'about') return <div className="statement-section">
+    <RevealStatement text="I build digital experiences with creativity and code." highlights={[2, 5]} />
+    <p>I’m Hasrat Marwaha, a developer interested in web development, product management and cybersecurity.</p>
+    <button className="text-action" onClick={() => setMore(!more)}>{more ? 'Read less −' : 'Read more +'}</button>
+    {more && <div className="extra-copy"><p>I combine Python, HTML and CSS with foundations in networking and Kali Linux. I care about secure, accessible and useful experiences.</p></div>}
+  </div>;
+  if (id === 'journey') return <div className="timeline">
+    {milestones.map(([n, label, title, text], i) => <article key={n} style={{ animationDelay: `${i * 90 + 100}ms` }}>
+      <small>{label}</small><div className="timeline-line" /><h2>{title}</h2><p>{text}</p>
+    </article>)}
+    <button className="text-action timeline-next" onClick={() => navigate('contact')}>Next stop · Contact →</button>
+  </div>;
+  if (id === 'guestbook') return more ? <div className="guestbook-view">
+    <button className="text-action" onClick={() => setMore(false)}>Back −</button>
+    <Guestbook />
+  </div> : <div className="statement-section">
+    <RevealStatement text="I’m looking to build thoughtful digital experiences." highlights={[3]} />
+    <p>Open to opportunities in development, product and security.</p>
+    <div className="section-actions">
+      <button className="text-action" onClick={() => navigate('contact')}>Get in touch →</button>
+      <button className="text-action" onClick={() => setMore(true)}>Sign guestbook +</button>
+    </div>
+  </div>;
+  if (id === 'contact') return <div className="statement-section contact-section">
+    <RevealStatement text="Let’s get to work." highlights={[3]} />
+    <p>Open to opportunities and collaborations.</p>
+    <div className="section-actions">
+      <a className="graphic-button" href="mailto:marwahahasrat4279@gmail.com">Email ↗</a>
+      <a className="graphic-button" href="https://github.com/simplyhasrat" target="_blank" rel="noreferrer">GitHub ↗</a>
+      <a className="graphic-button" href="https://www.linkedin.com/in/hasratmarwaha/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+    </div>
+  </div>;
+  return null;
+}
+
 function panelAreas(active) {
   if (!active) return {};
   const selected = panels.findIndex(p => p.id === active);
@@ -139,9 +205,8 @@ function panelAreas(active) {
 
 export default function App() {
   const [active, setActive] = useState(currentPanel);
-  const [page, setPage] = useState(0);
   useEffect(() => {
-    const update = () => { setActive(currentPanel()); setPage(0); };
+    const update = () => { setActive(currentPanel()); };
     const escape = e => { if (e.key === 'Escape') window.location.hash = 'home'; };
     window.addEventListener('hashchange', update);
     window.addEventListener('keydown', escape);
@@ -154,18 +219,17 @@ export default function App() {
     if (id === active) return;
     window.location.hash = id || 'home';
     setActive(id);
-    setPage(0);
+   
   }
-  const areas = panelAreas(active);
+  const gridActive = active === 'projects' ? null : active;
+  const areas = panelAreas(gridActive);
   const reducedMotion = useReducedMotion();
   return <>
   <CustomCursor />
-  <main className={'graphic-grid' + (active ? ' has-active' : '')} aria-label="Portfolio">
+  <main className={'graphic-grid' + (gridActive ? ' has-active' : '')} aria-label="Portfolio">
     {panels.map((panel, slot) => {
       const index = panels.indexOf(panel);
-      const expanded = active === panel.id;
-      const list = pages[panel.id] || [];
-      const detail = list[page];
+      const expanded = gridActive === panel.id;
       return <motion.section key={panel.id} layout={!reducedMotion} transition={{ layout: { duration: .45, ease: [.22, 1, .36, 1] } }} style={areas[panel.id] ? { gridArea: areas[panel.id].area } : undefined} className={'graphic-panel panel-' + panel.color + ' slot-' + slot + (areas[panel.id] ? ' size-' + areas[panel.id].size : '') + (expanded ? ' expanded' : '')}>
         <NumberArt index={index} />
         {expanded ? <>
@@ -174,8 +238,8 @@ export default function App() {
             <h1><Title id={panel.id} /></h1>
           </div>
           <button className="graphic-close" aria-label="Close section" onClick={() => navigate(null)}>×</button>
-          <div className="graphic-detail" key={panel.id + page}>
-            {panel.id === 'guestbook' ? <Guestbook /> : panel.id === 'skills' ?
+          <div className="graphic-detail" key={panel.id}>
+            {panel.id !== 'skills' ? <SectionContent id={panel.id} navigate={navigate} /> :
               <div className="skill-columns">
                 {[
                   ['W', 'Web development', 'Responsive interfaces and interactive experiences.', 'HTML · CSS · Python'],
@@ -184,22 +248,7 @@ export default function App() {
                 ].map(([letter, title, description, tags]) => <article key={letter}>
                   <small>{letter} for</small><h2>{title}</h2><p>{description}</p><strong>{tags}</strong>
                 </article>)}
-              </div> : <>
-              <div className={'detail-layout' + (detail?.image ? ' with-image' : '')}>
-                <div>
-                  <h2>{detail?.heading}</h2>
-                  <p>{detail?.text}</p>
-                  {detail?.link && <a className="graphic-button" href={detail.link} target={detail.link.startsWith('https:') ? '_blank' : undefined} rel="noreferrer">{detail.label}</a>}
-                  {detail?.extra && <a className="graphic-button" href={detail.extra} target="_blank" rel="noreferrer">LinkedIn ↗</a>}
-                </div>
-                {detail?.image && <img src={detail.image} alt={panel.id === 'about' ? 'Hasrat Marwaha' : 'The Product Guys project'} />}
-              </div>
-              {list.length > 1 && <div className="page-controls">
-                <button disabled={page === 0} onClick={() => setPage(page - 1)} aria-label="Previous page">←</button>
-                <span>{String(page + 1).padStart(2, '0')} / {String(list.length).padStart(2, '0')}</span>
-                <button disabled={page === list.length - 1} onClick={() => setPage(page + 1)} aria-label="Next page">→</button>
               </div>}
-            </>}
           </div>
         </> : <button className="panel-link" onClick={() => navigate(panel.id)} aria-label={'Open ' + panel.title}>
           <span className="graphic-heading">
@@ -212,5 +261,6 @@ export default function App() {
       </motion.section>;
     })}
   </main>
+  {active === 'projects' && <ProjectViewer onClose={() => navigate(null)} />}
   </>;
 }
