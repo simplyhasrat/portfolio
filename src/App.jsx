@@ -76,18 +76,32 @@ function ProjectViewer({ onClose }) {
       previous?.focus?.();
     };
   }, []);
-  return <div className="project-overlay" role="dialog" aria-modal="true" aria-label="Project viewer">
-    <div className="project-stage" key={index} style={{ backgroundImage: `url('${project.image}')` }} />
-    <div className="project-tools">
+  return <div className="project-overlay project-gallery" role="dialog" aria-modal="true" aria-label="Project gallery">
+    <header className="gallery-header">
+      <div><small>02 / Selected projects</small><h1>My work</h1></div>
+      <button ref={close} className="gallery-close" onClick={onClose} aria-label="Close project gallery">×</button>
+    </header>
+    <div className="gallery-body">
+      <article className="gallery-feature" key={project.title}>
+        <div className="gallery-image"><img src={project.image} alt={project.title + ' preview'} /></div>
+        <div className="gallery-description">
+          <small>{project.tags}</small>
+          <h2>{project.title}</h2>
+          <p>{project.text}</p>
+          {project.link && <a href={project.link} target="_blank" rel="noreferrer">Visit project ↗</a>}
+        </div>
+      </article>
+      <nav className="gallery-list" aria-label="Select a project">
+        {projects.map((item, i) => <button key={item.title} onClick={() => setIndex(i)} aria-pressed={index === i}>
+          <small>{String(i + 1).padStart(2, '0')}</small><span>{item.title}</span><b aria-hidden="true">↗</b>
+        </button>)}
+      </nav>
+    </div>
+    <footer className="gallery-footer">
       <button onClick={() => setIndex(i => (i + projects.length - 1) % projects.length)} aria-label="Previous project">←</button>
       <span>{String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
       <button onClick={() => setIndex(i => (i + 1) % projects.length)} aria-label="Next project">→</button>
-    </div>
-    <button ref={close} className="project-close" onClick={onClose} aria-label="Close project viewer">×</button>
-    <div className="project-info" key={project.title}>
-      <h2>{project.title}</h2><p>{project.text}</p><small>{project.tags}</small>
-      {project.link && <a href={project.link} target="_blank" rel="noreferrer">Visit project ↗</a>}
-    </div>
+    </footer>
   </div>;
 }
 
