@@ -1,7 +1,4 @@
-import React, { useEffect, useState } from 'react';
-import Lenis from 'lenis';
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
+import React from 'react';
 import About from './components/About';
 import Skills from './components/Skills';
 import Projects from './components/Projects';
@@ -9,81 +6,51 @@ import Journey from './components/Journey';
 import Contact from './components/Contact';
 import Guestbook from './components/Guestbook';
 import Footer from './components/Footer';
-import CustomCursor from './components/CustomCursor';
-import ScrollProgress from './components/ScrollProgress';
-import Preloader from './components/Preloader';
-import AudioPlayer from './components/AudioPlayer';
 
-export default function App() {
-  const [isLoaded, setIsLoaded] = useState(false);
+const panels = [
+  { title: 'Who I am', id: 'about', color: 'pink', caption: 'Hasrat Marwaha / Developer' },
+  { title: 'My work', id: 'projects', color: 'silver', caption: 'Selected projects' },
+  { title: 'What I do', id: 'skills', color: 'blue', caption: 'Code / Product / Security' },
+  { title: 'My journey', id: 'journey', color: 'green', caption: 'Experience & education' },
+  { title: "What’s next", id: 'guestbook', color: 'orange', caption: 'Sign the guestbook' },
+  { title: 'Contact', id: 'contact', color: 'checks', caption: 'Say hello →' },
+];
 
-  useEffect(() => {
-    // Initialize Lenis smooth scroll
-    const lenis = new Lenis({
-      duration: 1.1,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      touchMultiplier: 1.5,
-    });
-
-    let animationFrameId;
-    function raf(time) {
-      lenis.raf(time);
-      animationFrameId = requestAnimationFrame(raf);
-    }
-
-    animationFrameId = requestAnimationFrame(raf);
-
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-      lenis.destroy();
-    };
-  }, []);
-
+function IndexGrid() {
   return (
-    <div className="relative min-h-screen bg-cream text-charcoal-soft font-sans selection:bg-dustypink selection:text-charcoal-soft overflow-x-hidden">
-      {/* Editorial Entrance Preloader */}
-      <Preloader onComplete={() => setIsLoaded(true)} />
-
-      {/* Subtle Scroll Progress Indicator */}
-      <ScrollProgress />
-
-      {/* Smooth Trailing Custom Cursor */}
-      <CustomCursor />
-
-      {/* Sticky Navigation Bar */}
-      <Navbar />
-
-      {/* Main Content Sections */}
-      <main>
-        {/* Section 3: Hero with 3D Composition */}
-        <Hero />
-
-        {/* Section 4: About Me */}
-        <About />
-
-        {/* Section 5: Skills Showcase */}
-        <Skills />
-
-        {/* Section 6: Featured Projects */}
-        <Projects />
-
-        {/* Section 7: Journey Timeline */}
-        <Journey />
-
-        {/* Section 8: Contact */}
-        <Contact />
-
-        {/* Section 9: Guestbook */}
-        <Guestbook />
-      </main>
-
-      {/* Section 10: Footer */}
-      <Footer />
-
-      {/* Floating Dreamy Ambient Audio Player */}
-      <AudioPlayer />
-    </div>
+    <section id="home" className="index-grid" aria-label="Portfolio index">
+      {panels.map((panel, index) => (
+        <a className={'index-panel panel-' + panel.color} href={'#' + panel.id} key={panel.id}>
+          <span className="panel-number" aria-hidden="true">{index + 1}</span>
+          <div className="panel-top">
+            <span className="panel-index">0{index + 1}</span>
+            <h1>{panel.title}</h1>
+          </div>
+          <span className="panel-arrow" aria-hidden="true">↗</span>
+          <span className="panel-caption">{panel.caption}</span>
+          <span className="panel-corner" aria-hidden="true" />
+        </a>
+      ))}
+    </section>
   );
 }
 
+export default function App() {
+  return (
+    <div className="portfolio-shell">
+      <main>
+        <IndexGrid />
+        <div className="portfolio-content">
+          <a className="back-index" href="#home">↖ Portfolio index</a>
+          <About />
+          <Projects />
+          <Skills />
+          <Journey />
+          <Guestbook />
+          <Contact />
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}

@@ -88,3 +88,117 @@ html {
   font-weight: 400;
 }
 
+
+/* Graphic portfolio index */
+
+.portfolio-shell { background: #111; color: #111; }
+.index-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  min-height: 100svh;
+  height: 100svh;
+  gap: 3px;
+  background: #111;
+}
+.index-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: block;
+  color: #101010;
+  text-decoration: none;
+  padding: clamp(18px, 1.5vw, 32px);
+  transition: filter .2s ease;
+}
+.panel-pink { background: #e535b4; }
+.panel-silver { background: #c2c2c2; }
+.panel-blue { background: #438cf7; }
+.panel-green { background: #49a34d; }
+.panel-orange { background: #f1572d; }
+.panel-checks {
+  background-color: #aaaab1;
+  background-image: conic-gradient(#e535b4 25%, transparent 0 50%, #e535b4 0 75%, transparent 0);
+  background-size: 38px 38px;
+}
+.panel-number {
+  position: absolute;
+  z-index: -1;
+  right: -4%;
+  bottom: -36%;
+  font-family: 'Barlow Condensed', Impact, 'Arial Black', sans-serif;
+  font-size: clamp(260px, 40vw, 850px);
+  line-height: .95;
+  font-weight: 900;
+  color: #a5a7af;
+  user-select: none;
+  transition: transform .45s cubic-bezier(.2,.8,.2,1);
+}
+.panel-checks .panel-number { display: none; }
+.panel-silver .panel-number { color: #a4a4a9; }
+.panel-top { position: relative; max-width: 58%; }
+.panel-index { display: block; font: 800 14px/1 'Barlow Condensed', Impact, sans-serif; margin-bottom: 10px; }
+.panel-top h1 {
+  font-family: 'Barlow Condensed', Impact, 'Arial Black', sans-serif;
+  font-weight: 900;
+  font-size: clamp(38px, 4.2vw, 100px);
+  line-height: .88;
+  text-transform: uppercase;
+  letter-spacing: -.045em;
+}
+.panel-arrow {
+  position: absolute;
+  top: 5%;
+  right: 5%;
+  font: 900 clamp(25px, 2.5vw, 52px)/1 'Arial Black', sans-serif;
+  transition: transform .25s ease;
+}
+.panel-caption {
+  position: absolute;
+  left: clamp(18px, 1.5vw, 32px);
+  bottom: 7%;
+  font: 800 clamp(15px, 1.45vw, 30px)/1 'Space Grotesk', sans-serif;
+  letter-spacing: -.06em;
+  max-width: 80%;
+}
+.panel-checks .panel-caption { background: #aaaab1; padding: 5px; }
+.panel-corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 21%;
+  height: 24%;
+  border-right: 9px solid #111;
+  border-bottom: 9px solid #111;
+  pointer-events: none;
+}
+.index-panel:hover .panel-number, .index-panel:focus-visible .panel-number { transform: translate(-5%, -3%) scale(1.04); }
+.index-panel:hover .panel-arrow { transform: translate(4px, -4px); }
+.index-panel:focus-visible { outline: 4px solid #111; outline-offset: -7px; }
+.portfolio-content { background: #f7f1e5; }
+.back-index { display: block; padding: 18px 5%; background: #111; color: white; font-weight: 700; }
+.portfolio-content section { scroll-margin-top: 0; }
+@media (max-width: 760px) {
+  .index-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); min-height: 640px; }
+  .panel-number { font-size: 55vw; bottom: -22%; }
+  .panel-top { max-width: 76%; }
+  .panel-top h1 { font-size: clamp(30px, 6vw, 48px); }
+  .panel-caption { font-size: 14px; }
+  .panel-corner { border-width: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .index-panel *, .index-panel { transition: none; }
+}
+
+.panel-silver {
+  background: #c2c2c2 url('/projects/the-product-guys.jpg') center / cover;
+}
+.panel-silver::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(190,190,190,.72);
+  backdrop-filter: grayscale(1);
+}
+.panel-silver .panel-number { display: none; }
