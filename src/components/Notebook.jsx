@@ -18,8 +18,8 @@ function useWideBook() {
   return wide;
 }
 
-function EntryPage({ entry, number }) {
-  return <article className="notebook-page notebook-entry">
+function EntryPage({ entry, number, side }) {
+  return <article className={'notebook-page notebook-entry ' + side}>
     <div className="notebook-page-label">Guest entry <span>/{String(number).padStart(2, '0')}</span></div>
     {entry.drawing && <img className="notebook-drawing" src={entry.drawing} alt={'Doodle by ' + entry.name} />}
     {entry.message && <p className="notebook-message">{entry.message}</p>}
@@ -58,7 +58,7 @@ function Composer({ onSave, saving, shared }) {
     }
   }
 
-  return <article className="notebook-page notebook-compose">
+  return <article className="notebook-page notebook-compose left-page">
     <div className="notebook-page-label">Leave your mark <span>/Write</span></div>
     <div className="notebook-modes" aria-label="Entry type">
       <button type="button" aria-pressed={mode === 'note'} onClick={() => setMode('note')}>Write note</button>
@@ -86,6 +86,8 @@ export default function Notebook({ onClose }) {
   const [entries, setEntries] = useState([]);
   const [spread, setSpread] = useState(0);
   const [direction, setDirection] = useState(1);
+  const [turnId, setTurnId] = useState(0);
+  const [turning, setTurning] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState('');
@@ -137,7 +139,10 @@ export default function Notebook({ onClose }) {
   const current = Math.min(spread, total - 1);
   const turn = useCallback(next => {
     const clamped = Math.max(0, Math.min(total - 1, next));
+    if (clamped === current) return;
     setDirection(clamped >= current ? 1 : -1);
+    setTurnId(id => id + 1);
+    setTurning(true);
     setSpread(clamped);
     setStatus('');
   }, [current, total]);
@@ -173,6 +178,7 @@ export default function Notebook({ onClose }) {
         setEntries(next);
       }
       setDirection(1);
+      setTurning(false);
       setSpread(wide ? 0 : 1);
       setStatus(isSupabaseConfigured ? 'Your entry is shared.' : 'Your entry was saved in this browser.');
       return true;
@@ -193,18 +199,23 @@ export default function Notebook({ onClose }) {
       <button ref={closeRef} onClick={onClose} aria-label="Close notebook">×</button>
     </header>
     <div className="notebook-stage">
-      <motion.div className="notebook-book" initial={reduced ? false : { rotateY: -24, scale: .92, opacity: 0 }}
-        animate={{ rotateY: 0, scale: 1, opacity: 1 }} transition={{ duration: .65, ease: [.22, 1, .36, 1] }}>
-        <motion.div className={'notebook-spread' + (wide ? ' wide' : '')} key={current}
-          initial={reduced ? false : { rotateY: direction * 9, opacity: .45, x: direction * 12 }}
-          animate={{ rotateY: 0, opacity: 1, x: 0 }} transition={{ duration: .4, ease: [.22, 1, .36, 1] }}>
-          {pages.map((entry, i) => entry
-            ? <EntryPage key={entry.id} entry={entry} number={current * pageSize + i} />
-            : <Composer key="compose" onSave={save} saving={saving} shared={isSupabaseConfigured} />)}
-          {wide && pages.length < 2 && <article className="notebook-page notebook-blank">
+      <motion.div className="notebook-book" initial={reduced ? false : { y: 10, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }} transition={{ duration: .4, ease: [.22, 1, .36, 1] }}>
+        <div className={'notebook-spread' + (wide ? ' wide' : '')}>
+          <div className="notebook-composer-slot" hidden={current !== 0}>
+            <Composer onSave={save} saving={saving} shared={isSupabaseConfigured} />
+          </div>
+          {pages.map((entry, i) => entry && <EntryPage key={entry.id} entry={entry}
+            number={current * pageSize + i} side={i === 0 ? 'left-page' : 'right-page'} />)}
+          {wide && pages.length < 2 && <article className="notebook-page notebook-blank right-page">
             <span>{loading ? 'Loading entries…' : 'Your notes and doodles will appear here.'}</span>
           </article>}
-        </motion.div>
+          {turning && !reduced && <motion.div key={turnId} aria-hidden="true"
+            className={'notebook-turning-leaf ' + (direction > 0 ? 'forward' : 'backward')}
+            initial={{ rotateY: 0 }} animate={{ rotateY: direction > 0 ? -180 : 180 }}
+            transition={{ duration: .65, ease: [.45, .05, .2, 1] }}
+            onAnimationComplete={() => setTurning(false)} />}
+        </div>
       </motion.div>
     </div>
     <div className="notebook-navigation">
