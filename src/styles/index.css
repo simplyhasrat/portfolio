@@ -850,3 +850,74 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) {
   .panel-link .graphic-index { transition: none; }
 }
+
+.word-highlight.word-white { background: #fff; }
+.word-highlight.word-orange { background: #ff6035; }
+.word-highlight { padding: 0 .08em; }
+.word-mask:has(.word-highlight) { overflow: visible; }
+.word-underline {
+  position: relative;
+}
+.word-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: .015em;
+  height: .055em;
+  background: currentColor;
+  transform-origin: left;
+  animation: underline-in .45s .4s both;
+}
+@keyframes underline-in {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .word-underline::after { animation: none; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .about-section .word-mask {
+    transition: transform .2s cubic-bezier(.22,1,.36,1);
+    transform-origin: center bottom;
+  }
+  .about-section .word-mask:hover {
+    transform: skewX(-11deg);
+  }
+  .about-section .word-mask > span {
+    position: relative;
+  }
+  .about-section .word-mask > span::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -.025em;
+    height: .045em;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .2s ease;
+  }
+  .about-section .word-mask:hover > span::after {
+    transform: scaleX(1);
+  }
+}
+
+.reveal-statement {
+  display: block;
+  word-spacing: .025em;
+}
+.word-mask {
+  vertical-align: baseline;
+  word-spacing: normal;
+  padding-bottom: .05em;
+}
+
+.about-section .word-mask { overflow: visible; }
+@media (prefers-reduced-motion: reduce) {
+  .about-section .word-mask, .about-section .word-mask > span::after {
+    transition: none;
+  }
+}

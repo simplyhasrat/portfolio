@@ -36,11 +36,11 @@ function currentPanel() {
   return id === 'notebook' || panels.some(p => p.id === id) ? id : null;
 }
 
-function RevealStatement({ text, highlights = [] }) {
+function RevealStatement({ text, highlights = [], underlines = [] }) {
   return <h2 className="reveal-statement" aria-label={text}>
-    {text.split(' ').map((word, i) => <span className="word-mask" key={i} aria-hidden="true">
-      <span className={highlights.includes(i) ? 'word-highlight' : ''} style={{ animationDelay: `${i * 35 + 90}ms` }}>{word}</span>
-    </span>)}
+    {text.split(' ').map((word, i) => <React.Fragment key={i}><span className="word-mask" aria-hidden="true">
+      <span className={[highlights.includes(i) ? (highlights.indexOf(i) === 0 ? 'word-highlight word-white' : 'word-highlight word-orange') : '', underlines.includes(i) ? 'word-underline' : ''].filter(Boolean).join(' ')} style={{ animationDelay: `${i * 35 + 90}ms` }}>{word}</span>
+    </span>{i < text.split(' ').length - 1 ? ' ' : null}</React.Fragment>)}
   </h2>;
 }
 
@@ -122,7 +122,7 @@ function SkillColumns() {
 
 function SectionContent({ id, navigate }) {
   const [more, setMore] = useState(false);
-  if (id === 'about') return <div className="statement-section">
+  if (id === 'about') return <div className="statement-section about-section">
     <RevealStatement text="I build digital experiences with creativity and code." highlights={[2, 5]} />
     <p>I’m Hasrat Marwaha, a developer interested in web development, product management and cybersecurity.</p>
     <button className="text-action" onClick={() => setMore(!more)}>{more ? 'Read less −' : 'Read more +'}</button>
