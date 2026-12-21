@@ -148,7 +148,7 @@ function SectionContent({ id, navigate }) {
     </article>)}
     <button className="text-action timeline-next" onClick={() => navigate('contact')}>Next stop · Contact →</button>
   </div>;
-  if (id === 'guestbook') return <div className="statement-section">
+  if (id === 'guestbook') return <div className="statement-section next-section">
     <RevealStatement text="I’m looking to build thoughtful digital experiences." highlights={[3]} />
     <p>Open to opportunities in development, product and security.</p>
     <div className="section-actions">

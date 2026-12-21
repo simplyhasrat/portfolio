@@ -878,17 +878,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .about-section .word-mask {
+  :is(.about-section, .next-section) .word-mask {
     transition: transform .2s cubic-bezier(.22,1,.36,1);
     transform-origin: center bottom;
   }
-  .about-section .word-mask:hover {
+  :is(.about-section, .next-section) .word-mask:hover {
     transform: skewX(-11deg);
   }
-  .about-section .word-mask > span {
+  :is(.about-section, .next-section) .word-mask > span {
     position: relative;
   }
-  .about-section .word-mask > span::after {
+  :is(.about-section, .next-section) .word-mask > span::after {
     content: '';
     position: absolute;
     left: 0;
@@ -900,7 +900,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     transform-origin: left;
     transition: transform .2s ease;
   }
-  .about-section .word-mask:hover > span::after {
+  :is(.about-section, .next-section) .word-mask:hover > span::after {
     transform: scaleX(1);
   }
 }
@@ -915,9 +915,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   padding-bottom: .05em;
 }
 
-.about-section .word-mask { overflow: visible; }
+:is(.about-section, .next-section) .word-mask { overflow: visible; }
 @media (prefers-reduced-motion: reduce) {
-  .about-section .word-mask, .about-section .word-mask > span::after {
+  :is(.about-section, .next-section) .word-mask, :is(.about-section, .next-section) .word-mask > span::after {
     transition: none;
   }
 }
