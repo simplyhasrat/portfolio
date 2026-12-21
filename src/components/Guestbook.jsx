@@ -292,7 +292,7 @@ function renderStrokesToCanvas(canvas, strokes) {
   }
 }
 
-function exportStrokesToDataUrl(strokes) {
+export function exportStrokesToDataUrl(strokes) {
   if (!strokes || !strokes.some((stroke) => stroke.tool !== 'eraser')) {
     return '';
   }
@@ -303,7 +303,7 @@ function exportStrokesToDataUrl(strokes) {
   return offscreen.toDataURL('image/png');
 }
 
-function DoodlePad({
+export function DoodlePad({
   strokes,
   setStrokes,
   inkColor,

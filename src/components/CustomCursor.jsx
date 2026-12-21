@@ -11,7 +11,7 @@ export default function CustomCursor() {
     };
     const move = event => {
       if (!finePointer.matches || event.pointerType === 'touch' || !cursor.current) return;
-      root.classList.toggle('graphic-cursor-text', Boolean(event.target.closest?.('input, textarea, [contenteditable=true]')));
+      root.classList.toggle('graphic-cursor-text', Boolean(event.target.closest?.('input, textarea, canvas, [contenteditable=true]')));
       cursor.current.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
       root.classList.add('graphic-cursor-visible');
     };

@@ -108,3 +108,9 @@ npm run preview
 ```
 Open [http://localhost:4173](http://localhost:4173) in your browser.
 
+
+### Shared guestbook
+
+The notebook uses the `guestbook_entries` Supabase table for notes and PNG doodles. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in your deployment environment. For a new project, run `supabase/guestbook.sql` in the Supabase SQL editor. Review existing table policies if you already have a guestbook.
+
+Without these variables, entries are stored in the current browser and cannot be seen by other visitors. The notebook refreshes shared entries every 30 seconds while visible and also provides a Refresh button.

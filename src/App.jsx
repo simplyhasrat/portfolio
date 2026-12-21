@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { isSupabaseConfigured, supabase } from './lib/supabase';
 import CustomCursor from './components/CustomCursor';
+import Notebook from './components/Notebook';
 
 const panels = [
   { id: 'about', title: 'Who I am', color: 'pink', caption: 'Hasrat Marwaha' },
@@ -31,55 +31,15 @@ function NumberArt({ index }) {
   return <svg className="number-art" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={shapes[index]} /></svg>;
 }
 
-function Guestbook() {
-  const [name, setName] = useState('');
-  const [message, setMessage] = useState('');
-  const [status, setStatus] = useState('');
-  const [busy, setBusy] = useState(false);
-  async function submit(event) {
-    event.preventDefault();
-    if (!name.trim() || !message.trim()) return;
-    setBusy(true);
-    setStatus('');
-    try {
-      if (isSupabaseConfigured) {
-        const { error } = await supabase.from('guestbook_entries').insert({ name: name.trim(), message: message.trim(), drawing: null });
-        if (error) throw error;
-      } else {
-        const key = 'hasrat-portfolio-guestbook';
-        const entries = JSON.parse(localStorage.getItem(key) || '[]');
-        localStorage.setItem(key, JSON.stringify([{ id: String(Date.now()), name: name.trim(), message: message.trim(), drawing: '', date: new Date().toLocaleDateString() }, ...entries]));
-      }
-      setName('');
-      setMessage('');
-      setStatus(isSupabaseConfigured ? 'Your note was published.' : 'Your note was saved in this browser.');
-    } catch {
-      setStatus('Could not save your note. Please try again.');
-    } finally {
-      setBusy(false);
-    }
-  }
-  return <div className="guest-form">
-    <h2>Leave a note.</h2>
-    <form onSubmit={submit}>
-      <label>Name<input required maxLength={60} value={name} onChange={e => setName(e.target.value)} /></label>
-      <label>Message<textarea required maxLength={500} value={message} onChange={e => setMessage(e.target.value)} /></label>
-      <button className="graphic-button" disabled={busy}>{busy ? 'Saving…' : 'Sign guestbook ↗'}</button>
-      <small>{isSupabaseConfigured ? 'Notes are shared publicly.' : 'Notes are saved in this browser.'}</small>
-      <span role="status">{status}</span>
-    </form>
-  </div>;
-}
-
 function currentPanel() {
   const id = window.location.hash.slice(1);
-  return panels.some(p => p.id === id) ? id : null;
+  return id === 'notebook' || panels.some(p => p.id === id) ? id : null;
 }
 
 function RevealStatement({ text, highlights = [] }) {
   return <h2 className="reveal-statement" aria-label={text}>
     {text.split(' ').map((word, i) => <span className="word-mask" key={i} aria-hidden="true">
-      <span className={highlights.includes(i) ? 'word-highlight' : ''} style={{ animationDelay: `${i * 35 + 90}ms` }}>{word}</span>{' '}
+      <span className={highlights.includes(i) ? 'word-highlight' : ''} style={{ animationDelay: `${i * 35 + 90}ms` }}>{word}</span>
     </span>)}
   </h2>;
 }
@@ -174,24 +134,21 @@ function SectionContent({ id, navigate }) {
     </article>)}
     <button className="text-action timeline-next" onClick={() => navigate('contact')}>Next stop · Contact →</button>
   </div>;
-  if (id === 'guestbook') return more ? <div className="guestbook-view">
-    <button className="text-action" onClick={() => setMore(false)}>Back −</button>
-    <Guestbook />
-  </div> : <div className="statement-section">
+  if (id === 'guestbook') return <div className="statement-section">
     <RevealStatement text="I’m looking to build thoughtful digital experiences." highlights={[3]} />
     <p>Open to opportunities in development, product and security.</p>
     <div className="section-actions">
       <button className="text-action" onClick={() => navigate('contact')}>Get in touch →</button>
-      <button className="text-action" onClick={() => setMore(true)}>Sign guestbook +</button>
+      <button className="text-action" onClick={() => navigate('notebook')}>Open guestbook +</button>
     </div>
   </div>;
   if (id === 'contact') return <div className="statement-section contact-section">
     <RevealStatement text="Let’s get to work." highlights={[3]} />
     <p>Open to opportunities and collaborations.</p>
     <div className="section-actions">
-      <a className="graphic-button" href="mailto:marwahahasrat4279@gmail.com">Email ↗</a>
-      <a className="graphic-button" href="https://github.com/simplyhasrat" target="_blank" rel="noreferrer">GitHub ↗</a>
-      <a className="graphic-button" href="https://www.linkedin.com/in/hasratmarwaha/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+      <a className="graphic-button contact-link" href="mailto:marwahahasrat4279@gmail.com"><span>Email</span><span className="contact-link-arrow" aria-hidden="true">↗</span></a>
+      <a className="graphic-button contact-link" href="https://github.com/simplyhasrat" target="_blank" rel="noreferrer"><span>GitHub</span><span className="contact-link-arrow" aria-hidden="true">↗</span></a>
+      <a className="graphic-button contact-link" href="https://www.linkedin.com/in/hasratmarwaha/" target="_blank" rel="noreferrer"><span>LinkedIn</span><span className="contact-link-arrow" aria-hidden="true">↗</span></a>
     </div>
   </div>;
   return null;
@@ -250,7 +207,7 @@ export default function App() {
     setActive(id);
    
   }
-  const gridActive = active === 'projects' ? null : active;
+  const gridActive = active === 'notebook' ? 'guestbook' : active === 'projects' ? null : active;
   const areas = panelAreas(gridActive);
   const reducedMotion = useReducedMotion();
   return <>
@@ -286,6 +243,7 @@ export default function App() {
       </motion.section>;
     })}
   </main>
+  {active === 'notebook' && <Notebook onClose={() => navigate('guestbook')} />}
   {active === 'projects' && <ProjectViewer onClose={() => navigate(null)} />}
   </>;
 }
