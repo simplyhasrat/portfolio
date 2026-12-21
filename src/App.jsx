@@ -131,6 +131,35 @@ function ProjectViewer({ onClose }) {
   </div>;
 }
 
+const skills = [
+  { letter: 'W', title: 'Web development', summary: 'Responsive interfaces and interactive experiences.', detail: 'I build semantic pages and explore motion, component design and Python scripting to make interfaces useful and engaging.', tags: ['HTML', 'CSS', 'Python'] },
+  { letter: 'P', title: 'Product thinking', summary: 'User research, strategy and feature prioritization.', detail: 'I use product teardowns and user journeys to connect user needs with practical decisions about what to build.', tags: ['UX', 'Strategy', 'Teardowns'] },
+  { letter: 'S', title: 'Security', summary: 'Networking and security fundamentals.', detail: 'I explore network protocols, routing and Kali Linux with a focus on understanding secure systems.', tags: ['Kali Linux', 'TCP/IP', 'DNS'] },
+];
+
+function SkillColumns() {
+  const [hovered, setHovered] = useState(null);
+  const [pinned, setPinned] = useState(null);
+  const active = hovered ?? pinned;
+  return <div className="skill-columns" onPointerLeave={e => { if (e.pointerType === 'mouse') setHovered(null); }}>
+    {skills.map((skill, i) => <article key={skill.letter}
+      className={active === i ? 'skill-active' : ''}
+      onPointerEnter={e => { if (e.pointerType === 'mouse') setHovered(i); }}>
+      <button className="skill-trigger" aria-expanded={active === i}
+        onFocus={e => { if (e.currentTarget.matches(':focus-visible')) setHovered(i); }}
+        onBlur={() => setHovered(null)}
+        onClick={() => { setPinned(pinned === i ? null : i); }}>
+        <small>{skill.letter} for</small><h2>{skill.title}</h2>
+      </button>
+      <p>{skill.summary}</p>
+      <div className="skill-more" aria-hidden={active !== i}>
+        <div><p>{skill.detail}</p></div>
+      </div>
+      <strong>{skill.tags.map(tag => <span key={tag}>{tag}</span>)}</strong>
+    </article>)}
+  </div>;
+}
+
 function SectionContent({ id, navigate }) {
   const [more, setMore] = useState(false);
   if (id === 'about') return <div className="statement-section">
@@ -240,22 +269,18 @@ export default function App() {
           <button className="graphic-close" aria-label="Close section" onClick={() => navigate(null)}>×</button>
           <div className="graphic-detail" key={panel.id}>
             {panel.id !== 'skills' ? <SectionContent id={panel.id} navigate={navigate} /> :
-              <div className="skill-columns">
-                {[
-                  ['W', 'Web development', 'Responsive interfaces and interactive experiences.', 'HTML · CSS · Python'],
-                  ['P', 'Product thinking', 'User research, strategy and feature prioritization.', 'UX · Strategy · Teardowns'],
-                  ['S', 'Security', 'Networking and security fundamentals.', 'Kali Linux · TCP/IP · DNS'],
-                ].map(([letter, title, description, tags]) => <article key={letter}>
-                  <small>{letter} for</small><h2>{title}</h2><p>{description}</p><strong>{tags}</strong>
-                </article>)}
-              </div>}
+              <SkillColumns />}
           </div>
         </> : <button className="panel-link" onClick={() => navigate(panel.id)} aria-label={'Open ' + panel.title}>
           <span className="graphic-heading">
             <span className="graphic-index">0{index + 1}</span>
             <span className="graphic-title"><Title id={panel.id} /></span>
           </span>
-          <span className="graphic-caption">{panel.caption}</span>
+          {panel.id === 'skills' ? <span className="skill-preview" aria-hidden="true">
+            {skills.map(skill => <span className="skill-preview-card" key={skill.letter}>
+              <b>{skill.letter}</b><small>{skill.title}</small>
+            </span>)}
+          </span> : <span className="graphic-caption">{panel.caption}</span>}
           <span className="graphic-corner" aria-hidden="true" />
         </button>}
       </motion.section>;
