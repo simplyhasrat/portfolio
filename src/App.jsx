@@ -79,7 +79,7 @@ function ProjectViewer({ onClose }) {
   return <div className="project-overlay project-gallery" role="dialog" aria-modal="true" aria-label="Project gallery">
     <header className="gallery-header">
       <div><small>02 / Selected projects</small><h1>My work</h1></div>
-      <button ref={close} className="gallery-close" onClick={onClose} aria-label="Close project gallery">×</button>
+      <button ref={close} className="gallery-close" onClick={onClose} aria-label="Close project gallery"><span aria-hidden="true">×</span></button>
     </header>
     <div className="gallery-body">
       <article className="gallery-feature" key={project.title}>
