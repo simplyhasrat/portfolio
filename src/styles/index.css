@@ -118,7 +118,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   letter-spacing: -.06em;
   line-height: 1;
 }
-.panel-checks .graphic-caption { background: #a5a7af; padding: 4px; }
+.panel-checks .graphic-caption {
+  background: #a5a7af;
+  padding: .15em .25em;
+  font-size: clamp(24px, 3vw, 56px);
+  bottom: 10%;
+}
 .graphic-corner {
   position: absolute;
   right: 0;
