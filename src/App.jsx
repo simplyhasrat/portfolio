@@ -246,7 +246,7 @@ export default function App() {
             <span className="graphic-index">0{index + 1}</span>
             <h1><Title id={panel.id} /></h1>
           </div>
-          <button className="graphic-close" aria-label="Close section" onClick={() => navigate(null)}>×</button>
+          <button className="graphic-close" aria-label="Close section" onClick={() => navigate(null)}><span aria-hidden="true">×</span></button>
           <div className="graphic-detail" key={panel.id}>
             {panel.id !== 'skills' ? <SectionContent id={panel.id} navigate={navigate} /> :
               <SkillColumns />}

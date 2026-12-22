@@ -169,8 +169,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .graphic-close {
   border: 0;
   background: transparent;
+  color: #101010;
   right: 5%;
+  width: clamp(38px, 3.5vw, 64px);
+  height: clamp(38px, 3.5vw, 64px);
+  display: grid;
+  place-items: center;
   font-size: clamp(24px, 2vw, 40px);
+  transition: background-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.graphic-close span { display: block; transition: transform .25s ease; }
+.graphic-close:hover, .graphic-close:focus-visible {
+  background: #fff;
+  color: #101010;
+  box-shadow: 5px 5px 0 #101010;
+  transform: translate(-2px, -2px);
+}
+.graphic-close:hover span, .graphic-close:focus-visible span { transform: rotate(12deg); }
+.graphic-close:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #101010; }
+@media (prefers-reduced-motion: reduce) {
+  .graphic-close, .graphic-close span { transition: none; }
 }
 .expanded .number-art { opacity: .35; }
 .graphic-detail {
