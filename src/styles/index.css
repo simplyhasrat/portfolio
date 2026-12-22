@@ -1118,3 +1118,164 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .gallery-description a.contact-link:focus-visible {
   color: #101010;
 }
+
+/* Keep the tile wall within the viewport on touch screens. */
+@media (max-width: 900px) {
+  .graphic-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+  .graphic-grid.has-active {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) clamp(64px, 12dvh, 110px);
+  }
+  .has-active .graphic-panel { grid-area: auto !important; }
+  .has-active .expanded { grid-area: 1 / 1 / 2 / -1 !important; }
+  .has-active .graphic-panel:not(.expanded) { grid-column: span 2 !important; }
+  .graphic-heading { left: 5%; top: 7%; max-width: 92%; }
+  .graphic-title, .graphic-heading h1 {
+    font-size: clamp(32px, 7.2vw, 64px);
+    line-height: .82;
+  }
+  .graphic-caption { font-size: clamp(13px, 2.8vw, 22px); }
+  .panel-checks .graphic-caption {
+    left: 19px;
+    width: 95px;
+    height: 38px;
+    font-size: clamp(16px, 2.7vw, 22px);
+  }
+  .skill-preview { left: 5%; }
+  .has-active .panel-link .graphic-heading {
+    top: 50%;
+    left: 5%;
+    max-width: 90%;
+    transform: translateY(-50%);
+  }
+  .has-active .panel-link .graphic-index { font-size: 12px; margin-bottom: 3px; }
+  .has-active .panel-link .graphic-title {
+    font-size: clamp(17px, 2.8vw, 26px);
+    line-height: .85;
+    overflow-wrap: normal;
+  }
+  .has-active .panel-link .graphic-caption,
+  .has-active .panel-link .graphic-corner,
+  .has-active .panel-link .number-art { display: none; }
+  .expanded {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(14px, 4vw, 32px);
+  }
+  .expanded .graphic-heading {
+    position: relative;
+    top: auto;
+    left: auto;
+    max-width: calc(100% - 52px);
+    flex: 0 0 auto;
+  }
+  .expanded .graphic-close { top: 12px; right: 12px; width: 42px; height: 42px; }
+  .expanded .number-art { opacity: .25; }
+  .expanded .graphic-detail {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: 0;
+    margin-top: clamp(12px, 2.5dvh, 28px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    justify-content: safe center;
+    padding: 2px 4px 8px 0;
+  }
+  .expanded .graphic-detail > * { flex-shrink: 0; }
+  .statement-section .reveal-statement {
+    font-size: clamp(30px, 6.5vw, 58px);
+    line-height: 1.08;
+  }
+  .graphic-detail p { font-size: clamp(16px, 3vw, 24px); }
+  .expanded .skill-columns { grid-template-columns: 1fr; gap: 8px; }
+  .expanded .skill-columns article { padding: 8px; }
+  .expanded .skill-columns h2 { font-size: 20px; }
+  .expanded .skill-columns p { font-size: 15px; }
+  .expanded .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .expanded .timeline p { font-size: 15px; }
+}
+
+@media (min-width: 600px) and (max-width: 900px) {
+  .graphic-grid:not(.has-active) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  .expanded .skill-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 599px) {
+  .graphic-grid.has-active {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) repeat(2, clamp(54px, 9dvh, 76px));
+  }
+  .has-active .graphic-panel:not(.expanded) { grid-column: span 2 !important; }
+  .has-active .graphic-panel:nth-last-child(1 of .graphic-panel:not(.expanded)),
+  .has-active .graphic-panel:nth-last-child(2 of .graphic-panel:not(.expanded)) {
+    grid-column: span 3 !important;
+  }
+  .graphic-title, .graphic-heading h1 { font-size: clamp(29px, 7.8vw, 44px); }
+  .graphic-caption { left: 5%; bottom: 6%; font-size: 13px; }
+  .panel-checks .graphic-caption { bottom: 6%; }
+  .panel-checks .graphic-caption { top: auto; transform: none; }
+  .has-active .panel-link .graphic-title { font-size: clamp(16px, 4.2vw, 22px); }
+  .expanded .graphic-heading h1 { font-size: clamp(32px, 8vw, 44px); }
+  .expanded .timeline { grid-template-columns: 1fr; }
+  .expanded .timeline article { padding-bottom: 4px; }
+  .section-actions { gap: 6px; }
+  .graphic-button { margin: .3em .3em 0 0; }
+  .project-gallery { overflow: auto; }
+  .gallery-body { flex: 1 0 auto; min-height: 0; }
+  .gallery-image { flex: none; height: clamp(120px, 27dvh, 260px); }
+  .gallery-list button { min-width: 0; padding: 8px; }
+  .gallery-list button span { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 900px) and (max-height: 500px) and (orientation: landscape) {
+  .graphic-grid.has-active {
+    grid-template-columns: minmax(0, 1fr) 112px;
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+  }
+  .has-active .expanded { grid-area: 1 / 1 / -1 / 2 !important; }
+  .graphic-grid.has-active .graphic-panel:not(.expanded):nth-child(n) {
+    grid-area: auto / 2 / auto / 3 !important;
+  }
+  .has-active .panel-link .graphic-title { font-size: 16px; }
+  .has-active .panel-link .graphic-heading { left: 8px; }
+  .expanded { padding: 10px 14px; }
+  .expanded .graphic-heading h1 { font-size: 28px; }
+  .expanded .graphic-detail { margin-top: 8px; justify-content: flex-start; }
+  .statement-section .reveal-statement { font-size: 28px; }
+}
+
+@media (min-width: 901px) and (max-height: 520px) {
+  .graphic-title, .expanded .graphic-heading h1 {
+    font-size: clamp(28px, 8dvh, 44px);
+  }
+  .expanded .graphic-detail {
+    overflow: auto;
+    justify-content: safe center;
+    overscroll-behavior: contain;
+  }
+  .expanded .graphic-detail > * { flex-shrink: 0; }
+}
+
+@media (max-width: 700px) {
+  .project-gallery { overflow: auto; }
+  .gallery-header, .gallery-footer { flex-shrink: 0; }
+  .gallery-feature { flex: 1; }
+  .gallery-image { min-height: 80px; }
+  .gallery-list { flex-shrink: 0; }
+}
+
+@media (max-width: 799px) {
+  .notebook-overlay {
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  .notebook-compose, .notebook-entry { overscroll-behavior: contain; }
+  .notebook-navigation button, .notebook-toolbar button { min-height: 38px; }
+}
