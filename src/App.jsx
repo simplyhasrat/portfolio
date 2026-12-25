@@ -52,8 +52,8 @@ const milestones = [
 ];
 
 const projects = [
+  { title: 'Sage', text: 'A document workspace concept that brings documents into conversation.', tags: 'Web design · Document workspace', image: '/projects/sage.png', link: 'https://sagechatbot.vercel.app/' },
   { title: 'The Product Guys', text: 'A product learning and teardown platform. Frontend development and interface polish for a responsive learning experience.', tags: 'HTML · CSS · Product management', image: '/projects/the-product-guys.jpg', link: 'https://productguys.arthakram.in/' },
-  { title: 'Interactive web studies', text: 'Experiments with interactive canvas, 3D experiences and motion, exploring responsive interfaces and real time feedback.', tags: 'Creative development · Motion · Canvas', image: '/shot_mac_window.png' },
 ];
 
 function ProjectViewer({ onClose }) {

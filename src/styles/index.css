@@ -40,7 +40,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .panel-pink { background: #e535b4; }
 .panel-silver {
-  background: #bdbdbd url('/projects/the-product-guys.jpg') center / cover;
+  background: #bdbdbd url('/projects/sage.png') center / cover;
 }
 .panel-silver::before {
   content: '';
@@ -549,7 +549,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .panel-silver { background: #bdbdbd; }
 .panel-silver::before {
   inset: -3%;
-  background: url('/projects/the-product-guys.jpg') center / cover;
+  background: url('/projects/sage.png') center / cover;
   filter: grayscale(1);
   backdrop-filter: none;
   transition: transform .65s cubic-bezier(.22,1,.36,1);
